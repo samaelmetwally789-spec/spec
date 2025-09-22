@@ -1,0 +1,4503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movie & Series Recommender</title>
+  <style>
+  body {
+    background-color: #000;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+  }
+
+  h1 {
+    background-color: #2e8b57;
+    color: white;
+    padding: 20px;
+  }
+
+  select, button {
+    margin: 10px;
+    padding: 10px 15px;
+    font-size: 18px;
+  }
+
+  select {
+    color: white;
+    background-color: #111;
+    border: 1px solid white;
+  }
+
+  button {
+    background-color: #ff4500;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+
+  button:hover {
+    background-color: yellow;
+    color: black;
+  }
+
+  #results div {
+    background-color: #444;
+    margin: 5px auto;
+    padding: 10px;
+    width: 50%;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+
+  #results div:hover {
+    background-color: #555;
+  }
+
+  #info {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: yellow;
+    color: darkred;
+    width: 60%;
+    margin-left: auto;
+    margin-right: auto;
+    font-size: 18px;
+    line-height: 1.6;
+  }
+</style>
+
+</head>
+<body>
+ <h1>🎬 Movie & Series Recommender</h1> 
+ <h4>This helps you to find the best movie or series to watch</h4>
+ <p>*The order of movies and series that will be shown will be arranged from highest rating to lowest* </p>
+ <p><strong>*When you click on the movie/series its details will appear at the end of the page</strong></p>
+ <div id="Content">
+    <label>Choose type: </label>
+    <select id="typeSelect">
+      <option value="movie">Movie</option>
+      <option value="series">Series</option>
+    </select>
+    <label>Choose genre:</label>
+    <select id="genreSelect">
+      <option value="Horror">Horror</option>
+      <option value="Action">Action</option>
+      <option value="Comedy">Comedy</option>
+      <option value="Drama">Drama</option>
+      <option value="Fantasy">Fantasy</option>
+      <option value="Romance">Romance</option>
+      <option value="Documentary">Documentary</option>
+      <option value="Animation">Animation</option>
+      <option value="musical">Musical</option>
+      <option value="crime">Crime</option>
+      <option value="science fiction">Science Fiction</option>
+      <option value="mystery">Mystery</option>
+      <option value="military">Military</option>
+    </select>
+    <br><br>
+    <button id="showbtn">Show Results</button>
+    <div id="results" class="list"></div>
+    <div id="info" class="details" style="display:none"></div>
+  </div>
+<script>
+  const database=[
+    {type: "movie", genre: "Horror", title: "The silence of the lambs", 
+       plot: "A young F.B.I. cadet must receive the help of an incarcerated and manipulative cannibal killer to help catch another serial killer, a madman who skins his victims",
+       cast: ["Jodie Foster", "Anthony Hopkins", "Scott Glenn"], director: "Jonathan Demme", imdb: 8.6},
+        {
+        type: "movie",
+        genre: "Horror",
+        title: "The Exorcist",
+        plot:"When a mysterious entity possesses a young girl, her mother seeks the help of two Catholic priests to save her life.",
+        cast: ["Ellen Burstyn", "Max Von Sydow", "Linda Blair"],
+        director: "William Friedkin",
+        imdb: 8.1
+      },
+      {
+        type: "movie",
+        genre: "Horror",
+        title: "Jaws",
+        plot:"When a massive killer shark unleashes chaos on a beach community off Long Island, it's up to the local police chief, a marine biologist, and an old seafarer to hunt the beast down.",
+        cast: ["Roy Scheider", "Robert Shaw", "Richard Dreyfuss"],
+        director: "Steven Spielberg",
+        imdb: 8.1
+      },
+      {
+        type: "movie",
+        genre: "Horror",
+        title: "Get out",
+        plot:"A young African-American visits his white girlfriend's parents for the weekend, where his simmering uneasiness about their reception of him eventually reaches a boiling point.",
+        cast: ["Daniel Kaluuya", "Allison Williams", "Bradley Whitford"],
+        director: "Jordan Peele",
+        imdb: 7.8
+      },
+      {
+        type: "movie",
+        genre: "Horror",
+        title: "Predator",
+        plot:"A team of commandos on a mission in a Central American jungle find themselves hunted by an extraterrestrial warrior.",
+        cast: ["Arnold Schwarzenegger", "Carl Weathers", "Kevin Peter Hall"],
+        director: "John McTiernan",
+        imdb: 7.8
+      },
+      {
+        type: "movie",
+        genre: "Horror",
+        title: "Misery",
+        plot:"After a famous author is rescued from a car crash by a fan of his novels, he comes to realize that the care he is receiving is only the beginning of a nightmare of captivity and abuse",
+        cast: ["James Caan", "Kathy Bates", "Richard Farnsworth"],
+        director: "Rob Reiner",
+        imdb: 7.8
+      },
+      {
+        type: "movie",
+        genre: "Horror",
+        title: "Saw",
+        plot:"Two men awaken to find themselves on the opposite sides of a dead body, each with specific instructions to kill the other, escape or face the consequences. These two are the latest contestants in Jigsaw's games",
+        cast: ["Cary Elwes", "Leigh Whannell", "Danny Glover"],
+        director: "James Wan",
+        imdb: 7.6
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "American psycho",
+        plot:"A wealthy New York City investment banking executive, Patrick Bateman, hides his alternate psychopathic ego from his co-workers and friends as he delves deeper into his violent, hedonistic fantasies.",
+        cast: ["Christian Bale", "Justin Theroux", "Josh Lucas"],
+        director: "Marry Harron",
+        imdb: 7.6
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "Train to busan",
+        plot:"While a zombie virus breaks out in South Korea, passengers struggle to survive on the train from Seoul to Busan.",
+        cast: ["Gong Yoo", "Jung Yu-mi", "Ma Dong-seok"],
+        director: "Yeon Sang-ho",
+        imdb: 7.6
+      },
+       {
+      type:  "movie",
+        genre: "Horror",
+        title: "The conjuring",
+        plot:"Paranormal investigators Ed and Lorraine Warren work to help a family terrorized by a dark presence in their farmhouse.",
+        cast: ["Patrick Wilson", "Vera Farmiga", "Ron Livingston"],
+        director: "James Wan",
+        imdb: 7.5
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "A quiet place",
+        plot:"A family struggles for survival in a world invaded by blind alien creatures with ultra-sensitive hearing.",
+        cast: ["Emily Blunt", "John Krasinski", "Millicent Simmonds"],
+        director: "John Krasinski",
+        imdb: 7.5
+      },
+      
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "A nightmare on Elm street",
+        plot:"Teenager Nancy Thompson must uncover the dark truth concealed by her parents after she and her friends become targets of the spirit of a serial killer with a bladed glove in their dreams, in which if they die, it kills them in real life.",
+        cast: ["Heather Langenkamp", "Johnny Depp", "Robert Englund"],
+        director: "Wes Craven",
+        imdb: 7.4
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "Scream",
+        plot:"A masked killer targets a past victim's daughter.",
+        cast: ["Neve Campbell", "Courteney Cox", "David Arquette"],
+        director: "Wes Craven",
+        imdb: 7.4
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "Bram stoker's dracula",
+        plot:"Centuries-old vampire Count Dracula comes to England to seduce his barrister Jonathan Harker's fiancée Mina Murray and wreak havoc in the foreign land.",
+        cast: ["Gary Oldman", "Winona Ryder", "Anthony Hopkins"],
+        director: "Francis Ford Coppola",
+        imdb: 7.4
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "It",
+        plot:"In the summer of 1989, a group of bullied kids band together to destroy a shape-shifting monster, which disguises itself as a clown and preys on the children of Derry, their small Maine town",
+        cast: ["Bill Skarsgard", "Jaeden Martell", "Finn Wolfhard"],
+        director: "Andy Muschietti",
+        imdb: 7.3
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "Poltergeist",
+        plot:"A family's home becomes the center of paranormal activity that opens a doorway to the other side With help, they must cross over to get their daughter back.",
+        cast: ["JoBeth Williams", "Heather O'Rourke", "Craig T.Nelson"],
+        director: "Tobe Hooper",
+        imdb: 7.3
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "From dusk till dawn",
+        plot:"Two criminals and their hostages unknowingly seek temporary refuge in a truck stop populated by vampires, with chaotic results",
+        cast: ["Harvey Keitel", "George Clooney", "Juliette Lewis"],
+        director: "Robert Rodriguez",
+        imdb: 7.2
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "Talk to me",
+        plot:"When a group of friends discover how to conjure spirits using an embalmed hand, they become hooked on the new thrill, until one of them goes too far and unleashes terrifying supernatural forces.",
+        cast: ["Ari McCarthy", "Hamish Phillips", "Kit Erhart-Bruce"],
+        director: ["Danny Philippou" ,"Michael Philippou"],
+        imdb: 7.1
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "The mist",
+        plot:"After a massive thunderstorm, an eerie, unwavering fog descends upon a Maine community. Locals seek refuge in a grocery store from the monstrous creatures now roaming the countryside killing everyone they encounter.",
+        cast: ["Thomas Jane", "Marcia Gay Harden", "Laurie Holden"],
+        director: "Frank Darabont",
+        imdb: 7.1
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "The ring",
+        plot:"A journalist must investigate a mysterious videotape which seems to cause the death of anyone one week to the day after they view it.",
+        cast: ["Naomi Watts", "Martin Henderson", "Brian Cox"],
+        director: "Gore Verbinski",
+        imdb: 7.1
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "The invisible man",
+        plot:"When Cecilia's abusive ex takes his own life and leaves her his fortune, she suspects his death was a hoax. As a series of coincidences turn lethal, Cecilia works to prove that she is being hunted by someone nobody can see.",
+        cast: ["Elisabeth Moss", "Oliver Jackson-Cohen", "Harriet Dyer"],
+        director: "Leigh Whannell",
+        imdb: 7.1
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "World war z",
+        plot:"Former United Nations employee Gerry Lane traverses the world in a race against time to stop a zombie pandemic that is toppling armies and governments and threatens to destroy humanity itself.",
+        cast: ["Brad Pitt", "Mireille Enos", "Daniella Kertesz"],
+        director: "Marc Forster",
+        imdb: 7.0
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "Ready or not",
+        plot:"A bride's wedding night takes a sinister turn when her eccentric new in-laws force her to take part in a terrifying game.",
+        cast: ["Samara Weaving", "Adam Brody", "Mark O'Brien"],
+        director: ["Matt Bettinelli-Olpin", "Tyler Gillett"],
+        imdb: 6.8
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "Insidious",
+        plot:"A family looks to prevent evil spirits from trapping their comatose child in a realm called The Further.",
+        cast: ["Patrick Wilson", "Rose Byrne", "Ty Simpkins"],
+        director: "James Wan", 
+        imdb: 6.8
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "1408",
+        plot:"Author Michael Enslin, who specializes in debunking paranormal occurrences, checks into the fabled room 1408 in the Dolphin Hotel in New York City, settles in, and soon confronts genuine terror.",
+        cast:["John Cusak", "Samuel L.Jackson", "Mary McCormack"],
+        director: "Mikael Hafstrom", 
+        imdb: 6.8
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "It follows",
+        plot:"A young woman is followed by an unknown supernatural force after a sexual encounter.",
+        cast:["Maika Monroe", "Keir Gilchrist", "Olivia Luccardi"],
+        director: "David Robert Mitchell", 
+        imdb: 6.8
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "Final destination",
+        plot:"After getting a premonition about a plane crash on his school trip, Alex, a student, saves a few of his classmates. However, their situation gets complicated when death starts chasing them.",
+        cast:["Devon Sawa", "Ali Larter", "Kerr Smith"],
+        director: "James Wong", 
+        imdb: 6.7
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "Resident evil",
+        plot:"A special military unit fights a powerful, out-of-control supercomputer and hundreds of scientists who have mutated into flesh-eating creatures after a laboratory accident.",
+        cast:["Milla Jovovich", "Michelle Rodriguez", "Ryan McCluskey"],
+        director: "Paul W.S. Anderson", 
+        imdb: 6.6
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "Smile",
+        plot:"After witnessing a bizarre, traumatic incident involving a patient, a psychiatrist becomes increasingly convinced she is being threatened by an uncanny entity.",
+        cast:["Sosie Bacon", "Jessie T.Usher", "Kyle Gallner"],
+        director: "Parker Finn", 
+        imdb: 6.5
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "The shallows",
+        plot:"A mere 200 yards from shore, surfer Nancy is attacked by a great white shark, with her short journey to safety becoming the ultimate contest of wills.",
+        cast:["Blake Lively", "Oscar Jaenada", "Angelo Josue Lozano Corzo"],
+        director: "Jaume Collet-Serra", 
+        imdb: 6.3
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "The visit",
+        plot:"Two siblings become increasingly frightened by their grandparents' disturbing behavior while visiting them on vacation.",
+        cast:["Olivia Dejonge", "Ed Oxenbould", "Deanna Dunagan"],
+        director: "M.Night Shyamalan", 
+        imdb: 6.3
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "Mama",
+        plot:"Two little girls disappear into the woods the day that their parents were killed. When they are found 5 years later and begin a new life, they find that someone or something still wants to tuck them in at night.",
+        cast:["Jessica Chastain", "Nikolaj Coster-Waldau", "Megan Charpentier"],
+        director: "Andy Muschietti", 
+        imdb: 6.2
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "Crawl",
+        plot:"Gigantic alligators swarm around a young woman and her father as floodwaters engulf their home.",
+        cast:["Kaya Scodelario", "Barry Pepper", "Morfydd"],
+        director: "Alexandre Aja", 
+        imdb: 6.1
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "Dead silence",
+        plot:"After his wife meets a grisly end, Jamie Ashen returns to his haunted hometown of Ravens Fair to find answers. His investigation leads him to the ghost of a ventriloquist named Mary Shaw who seems to have ties to his entire family tree.",
+        cast:["Ryan Kwanten", "Amber Valletta", "Donnie Wahlberg"],
+        director: "James Wan", 
+        imdb: 6.1
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "Siccin",
+        plot:"Öznur loves her cousin Kudret since childhood. Kudret marries Nisa. Jealous Öznur uses black magic to win Kudret. The spell unleashes evil forces.",
+        cast:["Merve Ates", "Toygun Ates", "Gunes Galava"],
+        director: "Alper Mestci", 
+        imdb: 5.9
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "The purge",
+        plot:"A wealthy family is held hostage for harboring the target of a murderous syndicate during the Purge, a 12-hour period in which any and all crime is legal.",
+        cast:["Ethan Hawke", "Lena Headey", "Max Burkholder"],
+        director: "James DeMonaco", 
+        imdb: 5.8
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "The omen",
+        plot:"An American official realizes that his young son may literally be the Devil incarnate.",
+        cast:["Liev Schreiber", "Julia Stiles", "Seamus Davey-Fitzpatrick"],
+        director: "John Moore", 
+        imdb: 5.5
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "Annabelle",
+        plot:"A couple begins to experience terrifying supernatural occurrences involving a vintage doll shortly after their home is invaded by satanic cultists.",
+        cast:["Ward Horton", "Annabelle Wallis", "Alfre Woodard"],
+        director: "John R.Leonetti", 
+        imdb: 5.5
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "The nun",
+        plot:"A priest with a haunted past and a novice on the threshold of her final vows are sent by the Vatican to investigate the death of a young nun in Romania and confront a malevolent force in the form of a demonic nun.",
+        cast:["Demian Bichir", "Taissa Farmiga", "Jonas Bloquet"],
+        director: "Corin Hardy", 
+        imdb: 5.4
+      },
+      {
+      type:  "movie",
+        genre: "Horror",
+        title: "Jason X",
+        plot:"Jason Voorhees is cryogenically frozen at the beginning of the 21st century, and is discovered in the 25th century and taken to space. He gets thawed, and begins stalking and killing the crew of the spaceship that's transporting him.",
+        cast:["Kane Hodder", "Lexa Doig", "Jeff Geddis"],
+        director: "James Isaac", 
+        imdb: 4.5
+      },
+      {
+      type:  "series",
+        genre: "Horror",
+        title: "Stranger things",
+        plot:"In 1980s Indiana, a group of young friends witness supernatural forces and secret government exploits. As they search for answers, the children unravel a series of extraordinary mysteries.",
+        cast:["Millie Bobby Brown", "Finn Wolfhard", "Winona Ryder"],
+        director: ["Matt Duffer","Ross Duffer"], 
+        imdb: 8.6
+      },
+      {
+      type:  "series",
+        genre: "Horror",
+        title: "The haunting of hill house",
+        plot:"Flashing between past and present, a fractured family confronts haunting memories of their old home and the terrifying events that drove them from it.",
+        cast:["Michiel Huisman", "carla Gugino", "Henry Thomas"],
+        director: "Mike Flanagan", 
+        imdb: 8.5
+      },
+      {
+      type:  "series",
+        genre: "Horror",
+        title: "Supernatural",
+        plot:"Two brothers follow their father's footsteps as hunters, fighting evil supernatural beings of many kinds, including monsters, demons, and gods that roam the earth.",
+        cast:["Jared Padalecki", "Jensen Ackles", "Jim Beaver"],
+        director: "Eric Kripke", 
+        imdb: 8.4
+      },
+      {
+      type:  "series",
+        genre: "Horror",
+        title: "The originals",
+        plot:"A family of power-hungry thousand-year-old vampires look to take back the city that they built and dominate all those who have done them wrong.",
+        cast:["Joseph Morgan", "Daniel Gillies", "Claire Holt"],
+        director: "Julie Plec", 
+        imdb: 8.2
+      },
+      {
+      type:  "series",
+        genre: "Horror",
+        title: "The walking dead",
+        plot:"Sheriff Deputy Rick Grimes wakes up from a coma to learn the world is in ruins and must lead a group of survivors to stay alive.",
+        cast:["Andrew Lincoln", "Nroman Reedus", "Melissa McBride"],
+        director: "Frank Darabont", 
+        imdb: 8.1
+      },
+      
+      {
+      type:  "series",
+        genre: "Horror",
+        title: "Wednesday",
+        plot:"Follows Wednesday Addams' years as a student, when she attempts to master her emerging psychic ability, thwart a killing spree, and solve the mystery that embroiled her parents.",
+        cast:["Jenna Ortega", "Hunter Doohan", "Emma Myers"],
+        director: ["Alfred Gough","Miles Millar" ],
+        imdb: 8.0
+      },
+      {
+      type:  "series",
+        genre: "Horror",
+        title: "American horror story",
+        plot:"An anthology horror drama series centering on different characters and locations, showcasing different aspects of horror. Created and produced by Ryan Murphy and Brad Falchuk.",
+        cast:["Lady Gaga", "Kathy Bates", "Angela Bassett"],
+        director: ["Brad Falchuk", "Ryan Murphy","Halley Feiffer"],
+        imdb: 7.9
+      },
+      {
+      type:  "series",
+        genre: "Horror",
+        title: "Alice in borderland",
+        plot:"Arisu - a listless, jobless and video-game-obsessed young man - suddenly finds himself in a strange, emptied-out version of Tokyo in which he and his friends must compete in dangerous games in order to survive.",
+        cast:["Kento Yamazaki", "Tao Tsuchiya", "Nijiro Murakami"],
+        director: "Haro Aso", 
+        imdb: 7.8
+      },
+      {
+      type:  "series",
+        genre: "Horror",
+        title: "From",
+        plot:"Unravel the mystery of a city in middle U.S.A. that imprisons everyone who enters. As the residents struggle to maintain a sense of normality and seek a way out, they must also survive the threats of the surrounding forest.",
+        cast:["Harold Perrineau", "Catalina Sandino Moreno", "Eion Bailey"],
+        director: "John Griffin", 
+        imdb: 7.8
+      },
+      {
+      type:  "series",
+        genre: "Horror",
+        title: "The sandman",
+        plot: "Upon escaping after decades of imprisonment by a mortal wizard, Dream, the personification of dreams, sets about to reclaim his lost equipment.",
+        cast:["Tom Sturridge", "Vivienne Acheampong", "Patton Oswalt"],
+        director: ["Neil Gaiman", "David S.Goyer","Allan Heinberg"],
+        imdb: 7.7
+      },
+      {
+      type:  "series",
+        genre: "Horror",
+        title: "The vampire diaries",
+        plot:"The lives, loves, dangers and disasters in the town, Mystic Falls, Virginia. Creatures of unspeakable horror lurk beneath this town as a teenage girl is suddenly torn between two vampire brothers.",
+        cast:["Nina Dobrev", "Paul Wesley", "Ian Somerhalder"],
+        director: ["Julie plec","Kevin Williamson" ],
+        imdb: 7.7
+      },
+      {
+      type:  "series",
+        genre: "Horror",
+        title: "Teen Wolf",
+        plot:"An average high school student and his best friend get caught up in some trouble causing him to receive a werewolf bite. As a result they find themselves in the middle of all sorts of dramas in Beacon Hills.",
+        cast:["Tyler Posey", "Holland Roden", "Dylan O'Brien"],
+        director: "Jeff Davis", 
+        imdb: 7.7
+      },
+      {
+      type:  "series",
+        genre: "Horror",
+        title: "All of us are dead",
+        plot:"A high school becomes ground zero for a zombie virus outbreak. Trapped students must fight their way out or turn into one of the rabid infected.",
+        cast:["Park Ji-hu", "Yoon Chan-young", "Cho Yi-hyun"],
+        director: "", 
+        imdb: 7.6
+      },
+      {
+      type:  "series",
+        genre: "Horror",
+        title: "Them",
+        plot:"Anthology horror series with varying characters and locations by season, featuring different aspects of the horror genre.",
+        cast:["Deborah Ayorinde", "Ashley Thomas", "Shahadi Wright Joseph"],
+        director: "Little Marvin", 
+        imdb: 7.5
+      },
+      {
+      type: "series",
+      genre: "Horror",
+      title: "Servant",
+      plot: "A grieving Philadelphia couple hire a mysterious nanny after a tragic loss, leading to unsettling supernatural events in their home.",
+      cast: ["Lauren Ambrose", "Toby Kebbell", "Rupert Grint"],
+      director: "M. Night Shyamalan",
+      imdb: 7.4
+      },
+      {
+      type: "series",
+      genre: "Horror",
+      title: "Chilling Adventures of Sabrina",
+      plot: "Sabrina Spellman, half-witch and half-mortal, struggles to balance her dual life while battling dark forces threatening her and her family.",
+      cast: ["Kiernan Shipka", "Ross Lynch", "Lucy Davis"],
+      director: "Rob Seidenglanz",
+      imdb: 7.4
+      },
+      {
+      type: "series",
+      genre: "Horror",
+      title: "The Strain",
+      plot: "A CDC doctor investigates a viral outbreak that turns people into vampiric creatures, unleashing an ancient evil in New York City.",
+      cast: ["Corey Stoll", "David Bradley", "Mía Maestro"],
+      director: "Guillermo del Toro",
+      imdb: 7.3
+      },
+      {
+      type: "series",
+      genre: "Horror",
+      title: "1899",
+      plot: "European migrants traveling to America encounter a mysterious ship, leading to terrifying supernatural events.",
+      cast: ["Emily Beecham", "Andreas Pietschmann", "Aneurin Barnard"],
+      director: "Baran bo Odar",
+      imdb: 7.3
+      },
+      {
+      type: "series",
+      genre: "Horror",
+      title: "Locke & Key",
+      plot: "After their father’s murder, three siblings move into a house filled with magical keys that unlock supernatural powers and dangers.",
+      cast: ["Connor Jessup", "Emilia Jones", "Jackson Robert Scott"],
+      director: "Michael Morris",
+      imdb: 7.3
+      },
+      {
+      type: "series",
+      genre: "Horror",
+      title: "Sweet Home",
+      plot: "Residents of an apartment building fight to survive when humans start transforming into terrifying monsters.",
+      cast: ["Song Kang", "Lee Jin-wook", "Lee Si-young"],
+      director: "Lee Eung-bok",
+      imdb: 7.2
+      },
+      {
+      type: "series",
+      genre: "Horror",
+      title: "Ratched",
+      plot: "A young nurse at a mental institution becomes cold and calculating, exploring the dark side of her past and humanity.",
+      cast: ["Sarah Paulson", "Finn Wittrock", "Cynthia Nixon"],
+      director: "Ryan Murphy",
+      imdb: 7.2
+      },
+      {
+      type: "series",
+      genre: "Horror",
+      title: "The Bondsman",
+      plot: "A supernatural tale where a bounty hunter encounters dark forces while pursuing fugitives.",
+      cast: ["Kevin Makely", "Armand Assante", "Louis Mandylor"],
+      director: "Colin Theys",
+      imdb: 7.0
+      },
+      {
+      type: "series",
+      genre: "Horror",
+      title: "Siren",
+      plot: "A mysterious young woman with ties to dangerous mermaids disrupts a small coastal town.",
+      cast: ["Alex Roe", "Eline Powell", "Fola Evans-Akingbola"],
+      director: "Dean White",
+      imdb: 7.0
+      },
+      {
+      type: "series",
+      genre: "Horror",
+      title: "Slasher",
+      plot: "Anthology horror series where each season follows a new set of characters hunted by a mysterious killer.",
+      cast: ["Katie McGrath", "Brandon Jay McLaren", "Steve Byers"],
+      director: "Craig David Wallace",
+      imdb: 6.7
+      },
+      {
+      type: "series",
+      genre: "Horror",
+      title: "Hellbound",
+      plot: "Supernatural beings appear and condemn individuals to hell, sparking chaos and cult-like religious fervor.",
+      cast: ["Yoo Ah-in", "Kim Hyun-joo", "Park Jeong-min"],
+      director: "Yeon Sang-ho",
+      imdb: 6.6
+      },
+      {
+      type: "series",
+      genre: "Horror",
+      title: "The Watcher",
+      plot: "A married couple moves into their dream home, only to be terrorized by ominous letters from a stalker.",
+      cast: ["Naomi Watts", "Bobby Cannavale", "Jennifer Coolidge"],
+      director: "Ryan Murphy",
+      imdb: 6.5
+      },
+      {
+      type: "series",
+      genre: "Horror",
+      title: "Red Rose",
+      plot: "A group of teens download a mysterious app that starts controlling their lives with deadly consequences.",
+      cast: ["Amelia Clarkson", "Isis Hainsworth", "Natalie Blair"],
+      director: "Ramon Salazar",
+      imdb: 6.4
+      },
+      {
+      type: "series",
+      genre: "Horror",
+      title: "Haunted",
+      plot: "People share real-life stories of paranormal experiences, re-enacted in chilling detail.",
+      cast: ["Vanda Chaloupková", "Lukás Pelc", "Josef Altin"],
+      director: "Jan Pavlacký",
+      imdb: 4.7
+      },
+      {
+    type: "movie",
+    genre: "Action",
+    title: "The Dark Knight",
+    plot: "Batman faces the Joker, a criminal mastermind who plunges Gotham into chaos.",
+    cast: ["Christian Bale", "Heath Ledger", "Aaron Eckhart"],
+    director: "Christopher Nolan",
+    imdb: 9.1
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Inception",
+    plot: "A skilled thief who steals secrets through dream-sharing technology is given a chance at redemption.",
+    cast: ["Leonardo DiCaprio", "Joseph Gordon-Levitt", "Elliot Page"],
+    director: "Christopher Nolan",
+    imdb: 8.8
+  },
+   {
+    type: "movie",
+    genre: "Action",
+    title: "Django Unchained",
+    plot: "With the help of a German bounty hunter, a freed slave sets out to rescue his wife from a brutal Mississippi plantation owner.",
+    cast: ["Jamie Foxx", "Christoph Waltz", "Leonardo DiCaprio"],
+    director: "Quentin Tarantino",
+    imdb: 8.5
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Avengers",
+    plot: "Earth's mightiest heroes must team up to stop Loki and his alien army from invading.",
+    cast: ["Robert Downey Jr.", "Chris Evans", "Scarlett Johansson"],
+    director: "Joss Whedon",
+    imdb: 8.4
+  },
+  {
+  type: "movie",
+  genre: "Action",
+  title: "Kill Bill",
+  plot: "A former assassin, known as The Bride, seeks revenge on her ex-colleagues who betrayed her and tried to kill her on her wedding day.",
+  cast: ["Uma Thurman", "David Carradine", "Lucy Liu"],
+  director: "Quentin Tarantino",
+  imdb: 8.2
+},
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Logan",
+    plot: "In a bleak future, an aging Wolverine cares for an ailing Professor X while protecting a young mutant.",
+    cast: ["Hugh Jackman", "Patrick Stewart", "Dafne Keen"],
+    director: "James Mangold",
+    imdb: 8.1
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Mad Max: Fury Road",
+    plot: "In a post-apocalyptic wasteland, Max helps a rebel free women from a tyrant.",
+    cast: ["Tom Hardy", "Charlize Theron", "Nicholas Hoult"],
+    director: "George Miller",
+    imdb: 8.1
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "The Bourne Ultimatum",
+    plot: "Jason Bourne evades ruthless assassins as he searches for the origins of his life as a trained killer.",
+    cast: ["Matt Damon", "Julia Stiles", "David Strathairn"],
+    director: "Paul Greengrass",
+    imdb: 8.0
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Deadpool",
+    plot: "A former Special Forces operative turned mercenary undergoes an experiment that gives him healing powers.",
+    cast: ["Ryan Reynolds", "Morena Baccarin", "T.J. Miller"],
+    director: "Tim Miller",
+    imdb: 8.0
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Iron Man",
+    plot: "After being held captive, Tony Stark builds a suit of armor to fight evil as Iron Man.",
+    cast: ["Robert Downey Jr.", "Gwyneth Paltrow", "Terrence Howard"],
+    director: "Jon Favreau",
+    imdb: 7.9
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "The Bourne Identity",
+    plot: "A man suffering from amnesia discovers he is a trained assassin being hunted by his handlers.",
+    cast: ["Matt Damon", "Franka Potente", "Chris Cooper"],
+    director: "Doug Liman",
+    imdb: 7.8
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "F1",
+    plot: "A Formula One driver comes out of retirement to mentor and team up with a younger driver.",
+    cast: ["Brad Pitt", "Damson Idris", "Javier Bardem"],
+    director: "Joseph Kosinski",
+    imdb: 7.8
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Predator",
+    plot: "A team of commandos on a mission in Central America find themselves hunted by an alien warrior.",
+    cast: ["Arnold Schwarzenegger", "Carl Weathers", "Jesse Ventura"],
+    director: "John McTiernan",
+    imdb: 7.8
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Taken",
+    plot: "A retired CIA agent must use his skills to rescue his daughter kidnapped in Paris.",
+    cast: ["Liam Neeson", "Maggie Grace", "Famke Janssen"],
+    director: "Pierre Morel",
+    imdb: 7.7
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Sicario",
+    plot: "An FBI agent joins a government task force to combat drug cartels at the border.",
+    cast: ["Emily Blunt", "Josh Brolin", "Benicio del Toro"],
+    director: "Denis Villeneuve",
+    imdb: 7.7
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "First Blood",
+    plot: "Vietnam veteran John Rambo uses his combat skills to survive against a small-town sheriff and his deputies.",
+    cast: ["Sylvester Stallone", "Richard Crenna", "Brian Dennehy"],
+    director: "Ted Kotcheff",
+    imdb: 7.7
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "300",
+    plot: "King Leonidas and 300 Spartans fight to the death against the Persian army at Thermopylae.",
+    cast: ["Gerard Butler", "Lena Headey", "David Wenham"],
+    director: "Zack Snyder",
+    imdb: 7.6
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Doctor Strange",
+    plot: "After a car accident, a neurosurgeon discovers the hidden world of magic and alternate dimensions.",
+    cast: ["Benedict Cumberbatch", "Chiwetel Ejiofor", "Rachel McAdams"],
+    director: "Scott Derrickson",
+    imdb: 7.5
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "John Wick",
+    plot: "An ex-hitman comes out of retirement to seek vengeance against those who wronged him.",
+    cast: ["Keanu Reeves", "Michael Nyqvist", "Alfie Allen"],
+    director: "Chad Stahelski",
+    imdb: 7.5
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Spider-Man",
+    plot: "After being bitten by a genetically altered spider, a teenager gains superhuman powers.",
+    cast: ["Tobey Maguire", "Kirsten Dunst", "Willem Dafoe"],
+    director: "Sam Raimi",
+    imdb: 7.4
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Superman",
+    plot: "An alien orphan sent from Krypton grows up to become Earth's greatest superhero.",
+    cast: ["Christopher Reeve", "Margot Kidder", "Gene Hackman"],
+    director: "Richard Donner",
+    imdb: 7.4
+  },
+    {
+    type: "movie",
+    genre: "Action",
+    title: "Wonder Woman",
+    plot: "Diana, princess of the Amazons, leaves her home to fight alongside humans in World War I.",
+    cast: ["Gal Gadot", "Chris Pine", "Robin Wright"],
+    director: "Patty Jenkins",
+    imdb: 7.3
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Troy",
+    plot: "An epic retelling of the Trojan War, focusing on the battles, heroism, and tragic love between Achilles and Helen.",
+    cast: ["Brad Pitt", "Eric Bana", "Orlando Bloom"],
+    director: "Wolfgang Petersen",
+    imdb: 7.3
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Tenet",
+    plot: "A secret agent manipulates the flow of time to prevent World War III, navigating a complex web of espionage and temporal inversion.",
+    cast: ["John David Washington", "Robert Pattinson", "Elizabeth Debicki"],
+    director: "Christopher Nolan",
+    imdb: 7.3
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "The Equalizer",
+    plot: "A former black-ops operative comes out of retirement to protect the helpless.",
+    cast: ["Denzel Washington", "Marton Csokas", "Chloë Grace Moretz"],
+    director: "Antoine Fuqua",
+    imdb: 7.3
+  },
+    {
+    type: "movie",
+    genre: "Action",
+    title: "I Am Legend",
+    plot: "Years after a plague kills most of humanity, a survivor struggles to find a cure in New York.",
+    cast: ["Will Smith", "Alice Braga", "Charlie Tahan"],
+    director: "Francis Lawrence",
+    imdb: 7.2
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Ant-Man",
+    plot: "A former thief gains the power to shrink in size while increasing in strength to become a hero.",
+    cast: ["Paul Rudd", "Evangeline Lilly", "Michael Douglas"],
+    director: "Peyton Reed",
+    imdb: 7.2
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Mission: Impossible",
+    plot: "An American agent, framed for the death of his team, must uncover the real traitor.",
+    cast: ["Tom Cruise", "Jon Voight", "Emmanuelle Béart"],
+    director: "Brian De Palma",
+    imdb: 7.2
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "King Kong",
+    plot: "A film crew discovers a giant ape on a mysterious island.",
+    cast: ["Naomi Watts", "Jack Black", "Adrien Brody"],
+    director: "Peter Jackson",
+    imdb: 7.2
+  },
+   {
+    type: "movie",
+    genre: "Action",
+    title: "The Suicide Squad",
+    plot: "A group of imprisoned supervillains are recruited by a secret government agency to carry out a dangerous mission on a remote island in exchange for reduced sentences.",
+    cast: ["Margot Robbie", "Idris Elba", "John Cena"],
+    director: "James Gunn",
+    imdb: 7.2
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Jack Reacher",
+    plot: "A homicide investigation leads an ex-military policeman into a dangerous conspiracy.",
+    cast: ["Tom Cruise", "Rosamund Pike", "Richard Jenkins"],
+    director: "Christopher McQuarrie",
+    imdb: 7.0
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Stargate",
+    plot: "An ancient portal leads explorers to a distant planet with a godlike ruler.",
+    cast: ["Kurt Russell", "James Spader", "Jaye Davidson"],
+    director: "Roland Emmerich",
+    imdb: 7.0
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Top Gun",
+    plot: "A young pilot at an elite fighter school competes to be the best while dealing with romance.",
+    cast: ["Tom Cruise", "Kelly McGillis", "Val Kilmer"],
+    director: "Tony Scott",
+    imdb: 7.0
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Rush Hour",
+    plot: "A Hong Kong detective teams up with a loudmouthed LAPD officer to rescue a kidnapped girl.",
+    cast: ["Jackie Chan", "Chris Tucker", "Ken Leung"],
+    director: "Brett Ratner",
+    imdb: 7.0
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Rambo",
+    plot: "John Rambo comes out of retirement for a dangerous mission in Burma.",
+    cast: ["Sylvester Stallone", "Julie Benz", "Matthew Marsden"],
+    director: "Sylvester Stallone",
+    imdb: 7.0
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "The Transporter",
+    plot: "A driver for hire becomes involved in a dangerous human trafficking scheme.",
+    cast: ["Jason Statham", "Shu Qi", "François Berléand"],
+    director: "Louis Leterrier",
+    imdb: 6.8
+  },
+   {
+    type: "movie",
+    genre: "Action",
+    title: "Bad Boys",
+    plot: "Two Miami detectives must protect a murder witness while investigating a case of stolen heroin, leading to explosive action and comedy.",
+    cast: ["Will Smith", "Martin Lawrence", "Téa Leoni"],
+    director: "Michael Bay",
+    imdb: 6.8
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Extraction",
+    plot: "A black ops mercenary embarks on a deadly mission to rescue a drug lord's kidnapped son.",
+    cast: ["Chris Hemsworth", "Randeep Hooda", "Golshifteh Farahani"],
+    director: "Sam Hargrave",
+    imdb: 6.8
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Aquaman",
+    plot: "Arthur Curry, heir to Atlantis, must embrace his destiny as Aquaman to save his world.",
+    cast: ["Jason Momoa", "Amber Heard", "Patrick Wilson"],
+    director: "James Wan",
+    imdb: 6.8
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "The Fast and the Furious",
+    plot: "An undercover cop infiltrates a street racing gang suspected of hijackings.",
+    cast: ["Paul Walker", "Vin Diesel", "Michelle Rodriguez"],
+    director: "Rob Cohen",
+    imdb: 6.8
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Wanted",
+    plot: "A frustrated office worker learns he is the son of a professional assassin.",
+    cast: ["James McAvoy", "Angelina Jolie", "Morgan Freeman"],
+    director: "Timur Bekmambetov",
+    imdb: 6.7
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Venom",
+    plot: "A journalist bonds with an alien symbiote that gives him superpowers.",
+    cast: ["Tom Hardy", "Michelle Williams", "Riz Ahmed"],
+    director: "Ruben Fleischer",
+    imdb: 6.6
+  },
+  {
+  type: "movie",
+  genre: "Action",
+  title: "Divergent",
+  plot: "In a dystopian future where society is divided into factions, a young woman discovers she is Divergent and must fight to survive.",
+  cast: ["Shailene Woodley", "Theo James", "Kate Winslet"],
+  director: "Neil Burger",
+  imdb: 6.6
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Mr. & Mrs. Smith",
+    plot: "A married couple discovers they are both secretly assassins hired to kill each other.",
+    cast: ["Brad Pitt", "Angelina Jolie", "Vince Vaughn"],
+    director: "Doug Liman",
+    imdb: 6.5
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Homefront",
+    plot: "A former DEA agent moves to a quiet town but clashes with a local drug dealer.",
+    cast: ["Jason Statham", "James Franco", "Winona Ryder"],
+    director: "Gary Fleder",
+    imdb: 6.5
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Faster",
+    plot: "An ex-con seeks vengeance for his brother's murder after being double-crossed.",
+    cast: ["Dwayne Johnson", "Billy Bob Thornton", "Oliver Jackson-Cohen"],
+    director: "George Tillman Jr.",
+    imdb: 6.4
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Red Notice",
+    plot: "An FBI agent teams up with a thief to capture an elusive art criminal.",
+    cast: ["Dwayne Johnson", "Ryan Reynolds", "Gal Gadot"],
+    director: "Rawson Marshall Thurber",
+    imdb: 6.3
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "XXX",
+    plot: "An extreme sports athlete is recruited for a dangerous government mission.",
+    cast: ["Vin Diesel", "Asia Argento", "Marton Csokas"],
+    director: "Rob Cohen",
+    imdb: 5.9
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "The Meg",
+    plot: "A rescue diver must save a crew trapped at the bottom of the ocean from a prehistoric shark.",
+    cast: ["Jason Statham", "Li Bingbing", "Rainn Wilson"],
+    director: "Jon Turteltaub",
+    imdb: 5.7
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Hulk",
+    plot: "After a gamma radiation accident, scientist Bruce Banner transforms into the Hulk when enraged.",
+    cast: ["Eric Bana", "Jennifer Connelly", "Nick Nolte"],
+    director: "Ang Lee",
+    imdb: 5.7
+  },
+  {
+    type: "movie",
+    genre: "Action",
+    title: "Assassin's Creed",
+    plot: "Through revolutionary technology, a man relives the adventures of his ancestor, a Master Assassin.",
+    cast: ["Michael Fassbender", "Marion Cotillard", "Jeremy Irons"],
+    director: "Justin Kurzel",
+    imdb: 5.6
+  },
+  {
+    type: "series",
+    genre: "Action",
+    title: "Daredevil",
+    plot: "Blinded as a young boy, Matt Murdock fights injustice as a lawyer by day and a vigilante superhero by night in Hell's Kitchen.",
+    cast: ["Charlie Cox", "Deborah Ann Woll", "Vincent D'Onofrio"],
+    director: "Phil Abraham",
+    imdb: 8.6
+  },
+  {
+    type: "series",
+    genre: "Action",
+    title: "The Punisher",
+    plot: "A former Marine vigilante known as The Punisher aims to uncover the truth about injustices that affect more than just his family.",
+    cast: ["Jon Bernthal", "Ebon Moss-Bachrach", "Ben Barnes"],
+    director: "Tom Shankland",
+    imdb: 8.4
+  },
+  {
+  type: "series",
+  genre: "Action",
+  title: "Banshee",
+  plot: "An ex-con assumes the identity of the sheriff in a small town while continuing his criminal activities and facing dangerous enemies.",
+  cast: ["Antony Starr", "Ivana Miličević", "Ulrich Thomsen"],
+  director: "Jonathan Tropper",
+  imdb: 8.4
+  },
+  {
+    type: "series",
+    genre: "Action",
+    title: "Fallout",
+    plot: "Based on the video game series, survivors of a post-nuclear world struggle for survival and uncover sinister conspiracies.",
+    cast: ["Ella Purnell", "Walton Goggins", "Aaron Moten"],
+    director: "Jonathan Nolan",
+    imdb: 8.3
+  },
+  {
+    type: "series",
+    genre: "Action",
+    title: "Loki",
+    plot: "After stealing the Tesseract, Loki finds himself captured by the Time Variance Authority, where he confronts his destiny and chaos.",
+    cast: ["Tom Hiddleston", "Owen Wilson", "Sophia Di Martino"],
+    director: "Kate Herron",
+    imdb: 8.2
+  },
+  {
+    type: "series",
+    genre: "Action",
+    title: "Reacher",
+    plot: "Jack Reacher, a former military police officer, investigates dangerous conspiracies while traveling across America.",
+    cast: ["Alan Ritchson", "Malcolm Goodwin", "Willa Fitzgerald"],
+    director: "M.J. Bassett",
+    imdb: 8.0
+  },
+  {
+    type: "series",
+    genre: "Action",
+    title: "Tom Clancy's Jack Ryan",
+    plot: "CIA analyst Jack Ryan is thrust into dangerous field assignments to uncover global conspiracies.",
+    cast: ["John Krasinski", "Wendell Pierce", "Abbie Cornish"],
+    director: "Carlton Cuse",
+    imdb: 8.0
+  },
+  {
+    type: "series",
+    genre: "Action",
+    title: "The Terminal List",
+    plot: "A Navy SEAL investigates a deadly ambush on his platoon, uncovering dark forces working against him.",
+    cast: ["Chris Pratt", "Taylor Kitsch", "Constance Wu"],
+    director: "Antoine Fuqua",
+    imdb: 7.9
+  },
+  {
+    type: "series",
+    genre: "Action",
+    title: "Arrow",
+    plot: "Billionaire Oliver Queen becomes the vigilante Green Arrow to fight crime and corruption in Star City.",
+    cast: ["Stephen Amell", "Katie Cassidy", "David Ramsey"],
+    director: "David Nutter",
+    imdb: 7.5
+  },
+  {
+  type: "movie",
+  genre: "Comedy",
+  title: "The Wolf of Wall Street",
+  plot: "Based on the true story of Jordan Belfort, following his rise and fall on Wall Street filled with excess, corruption, and humor.",
+  cast: ["Leonardo DiCaprio", "Jonah Hill", "Margot Robbie"],
+  director: "Martin Scorsese",
+  imdb: 8.2
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "Home Alone",
+  plot: "An 8-year-old boy must protect his house from two burglars after being accidentally left home alone during Christmas.",
+  cast: ["Macaulay Culkin", "Joe Pesci", "Daniel Stern"],
+  director: "Chris Columbus",
+  imdb: 7.7
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "The Hangover",
+  plot: "After a wild bachelor party in Las Vegas, three friends must retrace their steps to find their missing friend before the wedding.",
+  cast: ["Bradley Cooper", "Ed Helms", "Zach Galifianakis"],
+  director: "Todd Phillips",
+  imdb: 7.7
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "Once Upon a Time in Hollywood",
+  plot: "A faded TV actor and his stunt double strive for fame and success in the final years of Hollywood's Golden Age.",
+  cast: ["Leonardo DiCaprio", "Brad Pitt", "Margot Robbie"],
+  director: "Quentin Tarantino",
+  imdb: 7.6
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "Superbad",
+  plot: "Two high school seniors try to enjoy their last days together before college by attempting to buy alcohol for a party.",
+  cast: ["Jonah Hill", "Michael Cera", "Christopher Mintz-Plasse"],
+  director: "Greg Mottola",
+  imdb: 7.6
+},
+ {
+    type: "movie",
+    genre: "Comedy",
+    title: "I, Tonya",
+    plot: "Based on the life of figure skater Tonya Harding and her connection to one of the most shocking scandals in sports history.",
+    cast: ["Margot Robbie", "Sebastian Stan", "Allison Janney"],
+    director: "Craig Gillespie",
+    imdb: 7.5
+  },
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "Free Guy",
+  plot: "A bank teller discovers he is a background character in an open-world video game and decides to become the hero of his own story.",
+  cast: ["Ryan Reynolds", "Jodie Comer", "Taika Waititi"],
+  director: "Shawn Levy",
+  imdb: 7.1
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "Mean Girls",
+  plot: "A teenage girl navigates the high school social scene after moving from Africa, clashing with the school's popular clique.",
+  cast: ["Lindsay Lohan", "Rachel McAdams", "Tina Fey"],
+  director: "Mark Waters",
+  imdb: 7.1
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "Babylon",
+  plot: "A tale of ambition and excess during Hollywood’s transition from silent films to sound in the late 1920s.",
+  cast: ["Brad Pitt", "Margot Robbie", "Diego Calva"],
+  director: "Damien Chazelle",
+  imdb: 7.1
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "The Intern",
+  plot: "A 70-year-old widower becomes an intern at an online fashion retailer, forming an unlikely bond with its young CEO.",
+  cast: ["Robert De Niro", "Anne Hathaway", "Rene Russo"],
+  director: "Nancy Meyers",
+  imdb: 7.1
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "There's Something About Mary",
+  plot: "A man hires a private detective to track down his high school crush, leading to hilarious and chaotic situations.",
+  cast: ["Cameron Diaz", "Ben Stiller", "Matt Dillon"],
+  director: "Peter Farrelly",
+  imdb: 7.1
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "Spy",
+  plot: "A CIA analyst volunteers to go undercover to infiltrate the world of a deadly arms dealer and prevent global disaster.",
+  cast: ["Melissa McCarthy", "Jason Statham", "Rose Byrne"],
+  director: "Paul Feig",
+  imdb: 7.0
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "Jumanji",
+  plot: "When two kids find and play a magical board game, they release a man trapped in it for decades and unleash jungle-based dangers.",
+  cast: ["Robin Williams", "Kirsten Dunst", "Bonnie Hunt"],
+  director: "Joe Johnston",
+  imdb: 7.0
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "Clueless",
+  plot: "A rich high school student tries to boost a new student's popularity but learns lessons about love and friendship.",
+  cast: ["Alicia Silverstone", "Stacey Dash", "Paul Rudd"],
+  director: "Amy Heckerling",
+  imdb: 6.9
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "Ted",
+  plot: "A man’s childhood wish brings his teddy bear to life, creating a hilariously inappropriate lifelong friendship.",
+  cast: ["Mark Wahlberg", "Mila Kunis", "Seth MacFarlane"],
+  director: "Seth MacFarlane",
+  imdb: 6.9
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "The Heat",
+  plot: "An uptight FBI agent and a foul-mouthed Boston cop team up to take down a ruthless drug lord.",
+  cast: ["Sandra Bullock", "Melissa McCarthy", "Demián Bichir"],
+  director: "Paul Feig",
+  imdb: 6.6
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "Idiocracy",
+  plot: "An average man wakes up 500 years in the future to find a society dominated by stupidity and commercialism.",
+  cast: ["Luke Wilson", "Maya Rudolph", "Dax Shepard"],
+  director: "Mike Judge",
+  imdb: 6.5
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "The Interview",
+  plot: "Two journalists are recruited by the CIA to assassinate North Korean leader Kim Jong-un during a televised interview.",
+  cast: ["James Franco", "Seth Rogen", "Lizzy Caplan"],
+  director: "Seth Rogen",
+  imdb: 6.5
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "Accepted",
+  plot: "After being rejected from every college he applied to, a high school senior creates a fake university with his friends.",
+  cast: ["Justin Long", "Jonah Hill", "Blake Lively"],
+  director: "Steve Pink",
+  imdb: 6.4
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "Baby's Day Out",
+  plot: "Three bumbling criminals kidnap a baby, but the clever toddler keeps escaping and outsmarting them in hilarious ways.",
+  cast: ["Joe Mantegna", "Lara Flynn Boyle", "Joe Pantoliano"],
+  director: "Patrick Read Johnson",
+  imdb: 6.2
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "White Chicks",
+  plot: "Two FBI agents go undercover as women at a posh resort to foil a kidnapping plot, leading to comedic chaos.",
+  cast: ["Shawn Wayans", "Marlon Wayans", "Busy Philipps"],
+  director: "Keenen Ivory Wayans",
+  imdb: 5.9
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "Bad Teacher",
+  plot: "A lazy middle school teacher schemes to get rich by wooing a wealthy substitute while avoiding her responsibilities.",
+  cast: ["Cameron Diaz", "Justin Timberlake", "Jason Segel"],
+  director: "Jake Kasdan",
+  imdb: 5.7
+},
+{
+  type: "movie",
+  genre: "Comedy",
+  title: "Baywatch",
+  plot: "Lifeguards uncover a criminal plot that threatens the bay, blending action with comedy in this modern reboot.",
+  cast: ["Dwayne Johnson", "Zac Efron", "Priyanka Chopra"],
+  director: "Seth Gordon",
+  imdb: 5.5
+},
+{
+  type: "series",
+  genre: "Comedy",
+  title: "The Office",
+  plot: "A mockumentary on a group of office workers, where the workday consists of ego clashes, inappropriate behavior, and tedium.",
+  cast: ["Steve Carell", "Rainn Wilson", "John Krasinski"],
+  director: "Greg Daniels",
+  imdb: 9.0
+},
+{
+  type: "series",
+  genre: "Comedy",
+  title: "Friends",
+  plot: "Follows the lives, relationships, and comedic adventures of six friends living in Manhattan.",
+  cast: ["Jennifer Aniston", "Courteney Cox", "Matthew Perry"],
+  director: "David Crane",
+  imdb: 8.9
+},
+{
+  type: "series",
+  genre: "Comedy",
+  title: "Seinfeld",
+  plot: "A show about nothing, chronicling the everyday lives of stand-up comedian Jerry Seinfeld and his quirky New York friends.",
+  cast: ["Jerry Seinfeld", "Julia Louis-Dreyfus", "Jason Alexander"],
+  director: "Larry David",
+  imdb: 8.9
+},
+{
+  type: "series",
+  genre: "Comedy",
+  title: "Ted Lasso",
+  plot: "An American football coach is hired to manage a British soccer team despite having no experience.",
+  cast: ["Jason Sudeikis", "Hannah Waddingham", "Brett Goldstein"],
+  director: "Bill Lawrence",
+  imdb: 8.8
+},
+{
+  type: "series",
+  genre: "Comedy",
+  title: "It's Always Sunny in Philadelphia",
+  plot: "Five friends with big egos run an unsuccessful bar and get caught up in absurd and unethical schemes.",
+  cast: ["Charlie Day", "Rob McElhenney", "Glenn Howerton"],
+  director: "Rob McElhenney",
+  imdb: 8.8
+},
+{
+  type: "series",
+  genre: "Comedy",
+  title: "Modern Family",
+  plot: "A satirical look at three different but related families facing trials and tribulations in their own unique comedic ways.",
+  cast: ["Ed O'Neill", "Sofía Vergara", "Julie Bowen"],
+  director: "Christopher Lloyd",
+  imdb: 8.5
+},
+{
+  type: "series",
+  genre: "Comedy",
+  title: "Brooklyn Nine-Nine",
+  plot: "A comedic look at the lives of detectives in Brooklyn's 99th precinct, led by their quirky captain.",
+  cast: ["Andy Samberg", "Terry Crews", "Stephanie Beatriz"],
+  director: "Michael Schur",
+  imdb: 8.4
+},
+{
+  type: "series",
+  genre: "Comedy",
+  title: "Scrubs",
+  plot: "A comedic and heartfelt look at the lives of medical interns and doctors working at Sacred Heart Hospital.",
+  cast: ["Zach Braff", "Donald Faison", "Sarah Chalke"],
+  director: "Bill Lawrence",
+  imdb: 8.4
+},
+{
+  type: "series",
+  genre: "Comedy",
+  title: "How I Met Your Mother",
+  plot: "A man recounts to his children the story of how he met their mother through a series of comedic and heartfelt anecdotes.",
+  cast: ["Josh Radnor", "Jason Segel", "Cobie Smulders"],
+  director: "Carter Bays",
+  imdb: 8.3
+},
+{
+  type: "series",
+  genre: "Comedy",
+  title: "Abbott Elementary",
+  plot: "A group of dedicated teachers navigate challenges while working at an underfunded Philadelphia public school.",
+  cast: ["Quinta Brunson", "Tyler James Williams", "Janelle James"],
+  director: "Quinta Brunson",
+  imdb: 8.2
+},
+{
+  type: "series",
+  genre: "Comedy",
+  title: "Malcolm in the Middle",
+  plot: "A gifted boy tries to survive life in a dysfunctional family with outrageous parents and quirky siblings.",
+  cast: ["Frankie Muniz", "Bryan Cranston", "Jane Kaczmarek"],
+  director: "Linwood Boomer",
+  imdb: 8.2
+},
+{
+  type: "series",
+  genre: "Comedy",
+  title: "The Big Bang Theory",
+  plot: "A group of socially awkward physicists navigate life, love, and friendship with a comedic twist.",
+  cast: ["Johnny Galecki", "Jim Parsons", "Kaley Cuoco"],
+  director: "Chuck Lorre",
+  imdb: 8.1
+},
+{
+  type: "series",
+  genre: "Comedy",
+  title: "New Girl",
+  plot: "A quirky teacher moves in with three single men after a bad breakup, leading to humorous and heartfelt situations.",
+  cast: ["Zooey Deschanel", "Jake Johnson", "Max Greenfield"],
+  director: "Elizabeth Meriwether",
+  imdb: 7.8
+},
+{
+  type: "series",
+  genre: "Comedy",
+  title: "Mom",
+  plot: "A newly sober single mom and her estranged mother navigate life, love, and recovery together with humor.",
+  cast: ["Anna Faris", "Allison Janney", "Mimi Kennedy"],
+  director: "Chuck Lorre",
+  imdb: 7.4
+},
+{
+  type: "movie",
+  genre: "Drama",
+  title: "Fight Club",
+  plot: "An insomniac office worker and a soap maker form an underground fight club that evolves into something much darker.",
+  cast: ["Brad Pitt", "Edward Norton", "Helena Bonham Carter"],
+  director: "David Fincher",
+  imdb: 8.8
+},
+{
+  type: "movie",
+  genre: "Drama",
+  title: "Parasite",
+  plot: "A poor family schemes to become employed by a wealthy household and infiltrates their lives with unexpected consequences.",
+  cast: ["Song Kang-ho", "Lee Sun-kyun", "Cho Yeo-jeong"],
+  director: "Bong Joon-ho",
+  imdb: 8.5
+},
+{
+  type: "movie",
+  genre: "Drama",
+  title: "The Prestige",
+  plot: "Two rival magicians engage in a bitter competition to create the ultimate illusion, leading to obsession and tragedy.",
+  cast: ["Christian Bale", "Hugh Jackman", "Scarlett Johansson"],
+  director: "Christopher Nolan",
+  imdb: 8.5
+},
+{
+  type: "movie",
+  genre: "Drama",
+  title: "Whiplash",
+  plot: "A young jazz drummer enrolls at a competitive music conservatory, where his mentor pushes him beyond his limits.",
+  cast: ["Miles Teller", "J.K. Simmons", "Melissa Benoist"],
+  director: "Damien Chazelle",
+  imdb: 8.5
+ },
+ {
+    type: "movie",
+    genre: "Drama",
+    title: "The Pianist",
+    plot: "A Polish Jewish musician struggles to survive the destruction of the Warsaw ghetto during World War II.",
+    cast: ["Adrien Brody", "Thomas Kretschmann", "Frank Finlay"],
+    director: "Roman Polanski",
+    imdb: 8.5
+  },
+  {
+  type: "movie",
+  genre: "Drama",
+  title: "Good Will Hunting",
+  plot: "A janitor at MIT has a gift for mathematics but needs help from a psychologist to find direction in his life.",
+  cast: ["Matt Damon", "Robin Williams", "Ben Affleck"],
+  director: "Gus Van Sant",
+  imdb: 8.3
+},
+{
+  type: "movie",
+  genre: "Drama",
+  title: "Incendies",
+  plot: "Twins journey to the Middle East to uncover their mother's hidden past and fulfill her last wishes.",
+  cast: ["Lubna Azabal", "Mélissa Désormeaux-Poulin", "Maxim Gaudette"],
+  director: "Denis Villeneuve",
+  imdb: 8.3
+},
+{
+  type: "movie",
+  genre: "Drama",
+  title: "Requiem for a Dream",
+  plot: "The lives of four people spiral into addiction and despair as they chase their dreams through destructive habits.",
+  cast: ["Ellen Burstyn", "Jared Leto", "Jennifer Connelly"],
+  director: "Darren Aronofsky",
+  imdb: 8.3
+},
+{
+  type: "movie",
+  genre: "Drama",
+  title: "Hachi: A Dog's Tale",
+  plot: "Based on a true story, a loyal dog named Hachiko waits for his deceased owner every day at the train station, showing unconditional devotion.",
+  cast: ["Richard Gere", "Joan Allen", "Cary-Hiroyuki Tagawa"],
+  director: "Lasse Hallström",
+  imdb: 8.1
+},
+{
+  type: "movie",
+  genre: "Drama",
+  title: "Scent of a Woman",
+  plot: "A prep school student takes a job assisting a blind, retired Army officer, leading to a transformative weekend.",
+  cast: ["Al Pacino", "Chris O'Donnell", "James Rebhorn"],
+  director: "Martin Brest",
+  imdb: 8.0
+},
+{
+  type: "movie",
+  genre: "Drama",
+  title: "Silenced",
+  plot: "Based on true events, a new teacher uncovers systemic sexual abuse of deaf children at a Korean school.",
+  cast: ["Gong Yoo", "Jung Yu-mi", "Kim Hyun-soo"],
+  director: "Hwang Dong-hyuk",
+  imdb: 8.0
+},
+{
+  type: "movie",
+  genre: "Drama",
+  title: "The Revenant",
+  plot: "In the 1820s, frontiersman Hugh Glass fights for survival after being mauled by a bear and left for dead by his own hunting team.",
+  cast: ["Leonardo DiCaprio", "Tom Hardy", "Domhnall Gleeson"],
+  director: "Alejandro G. Iñárritu",
+  imdb: 8.0
+},
+{
+  type: "movie",
+  genre: "Drama",
+  title: "The Pursuit of Happyness",
+  plot: "A struggling salesman takes custody of his son as he tries to build a better life for both of them, facing numerous challenges.",
+  cast: ["Will Smith", "Jaden Smith", "Thandie Newton"],
+  director: "Gabriele Muccino",
+  imdb: 8.0
+},
+{
+  type: "movie",
+  genre: "Drama",
+  title: "Wonder",
+  plot: "A young boy with a facial difference attends a mainstream school for the first time and teaches others about compassion and acceptance.",
+  cast: ["Jacob Tremblay", "Julia Roberts", "Owen Wilson"],
+  director: "Stephen Chbosky",
+  imdb: 7.9
+},
+{
+  type: "movie",
+  genre: "Drama",
+  title: "Manchester by the Sea",
+  plot: "A troubled man is forced to confront his painful past when he becomes the legal guardian of his nephew.",
+  cast: ["Casey Affleck", "Michelle Williams", "Lucas Hedges"],
+  director: "Kenneth Lonergan",
+  imdb: 7.8
+},
+{
+  type: "movie",
+  genre: "Drama",
+  title: "Cast Away",
+  plot: "A FedEx employee stranded on a deserted island must fight for survival and find a way back home.",
+  cast: ["Tom Hanks", "Helen Hunt", "Nick Searcy"],
+  director: "Robert Zemeckis",
+  imdb: 7.8
+},
+{
+  type: "movie",
+  genre: "Drama",
+  title: "Little Women",
+  plot: "The lives of four sisters in post-Civil War America as they navigate love, loss, and ambition.",
+  cast: ["Saoirse Ronan", "Emma Watson", "Florence Pugh"],
+  director: "Greta Gerwig",
+  imdb: 7.8
+},
+{
+    type: "movie",
+    genre: "Drama",
+    title: "Hidden Figures",
+    plot: "The story of African-American mathematicians at NASA who played a crucial role in the early years of the U.S. space program.",
+    cast: ["Taraji P. Henson", "Octavia Spencer", "Janelle Monáe"],
+    director: "Theodore Melfi",
+    imdb: 7.8
+  },
+{
+  type: "movie",
+  genre: "Drama",
+  title: "What's Eating Gilbert Grape",
+  plot: "A young man struggles to care for his obese mother and his mentally impaired brother while finding his own path in a small town.",
+  cast: ["Johnny Depp", "Leonardo DiCaprio", "Juliette Lewis"],
+  director: "Lasse Hallström",
+  imdb: 7.7
+},
+{
+  type: "movie",
+  genre: "Drama",
+  title: "The Blind Side",
+  plot: "The story of Michael Oher, a homeless teenager who becomes a football star with the support of a caring family.",
+  cast: ["Sandra Bullock", "Quinton Aaron", "Tim McGraw"],
+  director: "John Lee Hancock",
+  imdb: 7.6
+},
+{
+    type: "movie",
+    genre: "Drama",
+    title: "The Impossible",
+    plot: "A family struggles to survive and reunite during the catastrophic 2004 Indian Ocean tsunami.",
+    cast: ["Naomi Watts", "Ewan McGregor", "Tom Holland"],
+    director: "J.A. Bayona",
+    imdb: 7.5
+  },
+{
+  type: "movie",
+  genre: "Drama",
+  title: "The Basketball Diaries",
+  plot: "Based on Jim Carroll's memoir, a teenager falls into drug addiction while chasing his dream of becoming a basketball star.",
+  cast: ["Leonardo DiCaprio", "Mark Wahlberg", "Lorraine Bracco"],
+  director: "Scott Kalvert",
+  imdb: 7.3
+},
+{
+  type: "movie",
+  genre: "Drama",
+  title: "Girl, Interrupted",
+  plot: "A young woman is institutionalized after a suicide attempt and struggles with mental illness alongside fellow patients.",
+  cast: ["Winona Ryder", "Angelina Jolie", "Whoopi Goldberg"],
+  director: "James Mangold",
+  imdb: 7.3
+},
+{
+  type: "movie",
+  genre: "Drama",
+  title: "In the Heart of the Sea",
+  plot: "The crew of a whaling ship struggles for survival after a giant whale attacks their vessel, inspiring Moby-Dick.",
+  cast: ["Chris Hemsworth", "Cillian Murphy", "Tom Holland"],
+  director: "Ron Howard",
+  imdb: 6.9
+},
+{
+    type: "movie",
+    genre: "Drama",
+    title: "Straw",
+    plot: "A single mother navigates a series of unfortunate events, leading her down an unforeseen path where she becomes embroiled in a situation she never envisioned, finding herself at the center of suspicion in an indifferent world.",
+    cast: ["Taraji P.Henson", "Sherri Shepherd", "Teyana Taylor"],
+    director: "Tyler Perry",
+    imdb: 6.5
+  },
+{
+  type: "movie",
+  genre: "Drama",
+  title: "The Karate Kid",
+  plot: "A bullied teenager learns karate from a wise mentor to stand up for himself and face his opponents.",
+  cast: ["Ralph Macchio", "Pat Morita", "Elisabeth Shue"],
+  director: "John G. Avildsen",
+  imdb: 6.3
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Breaking Bad",
+  plot: "A high school chemistry teacher turns to making meth after a cancer diagnosis, partnering with a former student in a dangerous world of crime.",
+  cast: ["Bryan Cranston", "Aaron Paul", "Anna Gunn"],
+  director: "Vince Gilligan",
+  imdb: 9.5
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Chernobyl",
+  plot: "A dramatization of the true story of the 1986 Chernobyl nuclear disaster and the sacrifices made to contain the catastrophe.",
+  cast: ["Jared Harris", "Stellan Skarsgård", "Emily Watson"],
+  director: "Johan Renck",
+  imdb: 9.3
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Game of Thrones",
+  plot: "Nine noble families fight for control of the Iron Throne while an ancient enemy threatens the realm.",
+  cast: ["Emilia Clarke", "Kit Harington", "Peter Dinklage"],
+  director: "David Benioff, D.B. Weiss",
+  imdb: 9.2
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "The Sopranos",
+  plot: "New Jersey mob boss Tony Soprano deals with personal and professional issues in his home and business life.",
+  cast: ["James Gandolfini", "Edie Falco", "Lorraine Bracco"],
+  director: "David Chase",
+  imdb: 9.2
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Better Call Saul",
+  plot: "The trials and tribulations of criminal lawyer Jimmy McGill in the years before he established his strip-mall law office in Albuquerque.",
+  cast: ["Bob Odenkirk", "Jonathan Banks", "Rhea Seehorn"],
+  director: "Vince Gilligan, Peter Gould",
+  imdb: 9.0
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "True Detective",
+  plot: "Seasonal anthology series exploring police investigations, moral complexities, and dark secrets in different regions of the U.S.",
+  cast: ["Matthew McConaughey", "Woody Harrelson", "Michelle Monaghan"],
+  director: "Nic Pizzolatto",
+  imdb: 8.9
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Succession",
+  plot: "The power struggles and personal drama within a wealthy family that owns a global media empire.",
+  cast: ["Brian Cox", "Jeremy Strong", "Kieran Culkin"],
+  director: "Jesse Armstrong",
+  imdb: 8.8
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Narcos",
+  plot: "Chronicles the rise and fall of drug kingpins in Colombia and the efforts of law enforcement to bring them down.",
+  cast: ["Wagner Moura", "Boyd Holbrook", "Pedro Pascal"],
+  director: "Chris Brancato",
+  imdb: 8.7
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Peaky Blinders",
+  plot: "A gangster family epic set in 1900s Birmingham, England, centered on a gang led by Tommy Shelby.",
+  cast: ["Cillian Murphy", "Paul Anderson", "Helen McCrory"],
+  director: "Steven Knight",
+  imdb: 8.7
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "House",
+  plot: "An antisocial maverick doctor specializing in diagnostic medicine does whatever it takes to solve puzzling cases.",
+  cast: ["Hugh Laurie", "Omar Epps", "Robert Sean Leonard"],
+  director: "David Shore",
+  imdb: 8.7
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "The Boys",
+  plot: "A dark take on superheroes, where a group of vigilantes sets out to take down corrupt, celebrity heroes abusing their powers.",
+  cast: ["Karl Urban", "Jack Quaid", "Antony Starr"],
+  director: "Eric Kripke",
+  imdb: 8.6
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Dexter",
+  plot: "Dexter Morgan, a forensic expert for the Miami Metro Police, leads a secret life as a vigilante serial killer.",
+  cast: ["Michael C. Hall", "Jennifer Carpenter", "David Zayas"],
+  director: "James Manos Jr.",
+  imdb: 8.6
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Shameless",
+  plot: "Follows the dysfunctional Gallagher family as they navigate life, love, and hardship on the South Side of Chicago.",
+  cast: ["William H. Macy", "Emmy Rossum", "Jeremy Allen White"],
+  director: "John Wells",
+  imdb: 8.5
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "The Queen's Gambit",
+  plot: "Orphaned chess prodigy Beth Harmon struggles with addiction while rising to the top of the chess world in the 1960s.",
+  cast: ["Anya Taylor-Joy", "Bill Camp", "Marielle Heller"],
+  director: "Scott Frank",
+  imdb: 8.5
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "The Last Kingdom",
+  plot: "As Alfred the Great defends his kingdom from Norse invaders, Uhtred—born a Saxon but raised by Vikings—seeks to reclaim his birthright.",
+  cast: ["Alexander Dreymon", "David Dawson", "Emily Cox"],
+  director: "Stephen Butchard",
+  imdb: 8.5
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "The Last of Us",
+  plot: "In a post-apocalyptic world, Joel and Ellie form an unlikely bond as they fight to survive against human and infected threats.",
+  cast: ["Pedro Pascal", "Bella Ramsey", "Anna Torv"],
+  director: "Craig Mazin, Neil Druckmann",
+  imdb: 8.5
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Vikings",
+  plot: "The legendary Viking chieftain Ragnar Lothbrok rises to fame and power as he explores, raids, and fights across Europe.",
+  cast: ["Travis Fimmel", "Katheryn Winnick", "Clive Standen"],
+  director: "Michael Hirst",
+  imdb: 8.5
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Sons of Anarchy",
+  plot: "A biker struggles between being a father and a loyal member of an outlaw motorcycle club.",
+  cast: ["Charlie Hunnam", "Katey Sagal", "Ron Perlman"],
+  director: "Kurt Sutter",
+  imdb: 8.5
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Snowfall",
+  plot: "Set in 1980s Los Angeles, the story follows the rise of crack cocaine and its radical impact on the culture.",
+  cast: ["Damson Idris", "Carter Hudson", "Isaiah John"],
+  director: "John Singleton",
+  imdb: 8.4
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Ozark",
+  plot: "A financial advisor drags his family into a dangerous criminal enterprise after a money laundering scheme goes wrong.",
+  cast: ["Jason Bateman", "Laura Linney", "Julia Garner"],
+  director: "Bill Dubuque, Mark Williams",
+  imdb: 8.4
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Suits",
+  plot: "A talented college dropout starts working as a law associate despite never having attended law school.",
+  cast: ["Gabriel Macht", "Patrick J. Adams", "Meghan Markle"],
+  director: "Aaron Korsh",
+  imdb: 8.4
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Cobra Kai",
+  plot: "Decades after their 1984 tournament bout, Johnny Lawrence reopens the Cobra Kai dojo, reigniting his rivalry with Daniel LaRusso.",
+  cast: ["Ralph Macchio", "William Zabka", "Xolo Maridueña"],
+  director: "Josh Heald, Jon Hurwitz, Hayden Schlossberg",
+  imdb: 8.4
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Prison Break",
+  plot: "A man deliberately gets himself sent to prison to help his wrongly accused brother escape death row.",
+  cast: ["Wentworth Miller", "Dominic Purcell", "Sarah Wayne Callies"],
+  director: "Paul Scheuring",
+  imdb: 8.3
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Lost",
+  plot: "The survivors of a plane crash struggle to survive on a mysterious island full of secrets and dangers.",
+  cast: ["Matthew Fox", "Evangeline Lilly", "Terry O'Quinn"],
+  director: "J.J. Abrams",
+  imdb: 8.3
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Good Will Hunting",
+  plot: "A young janitor at MIT has a gift for mathematics but needs help from a psychologist to find his path in life.",
+  cast: ["Matt Damon", "Robin Williams", "Ben Affleck"],
+  director: "Gus Van Sant",
+  imdb: 8.3
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Money Heist",
+  plot: "A criminal mastermind known as 'The Professor' recruits a group of skilled individuals to carry out the biggest heist in Spain’s history — taking over the Royal Mint to print billions of euros.",
+  cast: ["Álvaro Morte", "Úrsula Corberó", "Pedro Alonso"],
+  director: "Álex Pina",
+  imdb: 8.2
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Euphoria",
+  plot: "A look at the lives of high school students as they grapple with drugs, love, identity, and trauma.",
+  cast: ["Zendaya", "Hunter Schafer", "Jacob Elordi"],
+  director: "Sam Levinson",
+  imdb: 8.2
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "The Good Doctor",
+  plot: "A young surgeon with autism and savant syndrome is recruited into the surgical unit of a prestigious hospital.",
+  cast: ["Freddie Highmore", "Antonia Thomas", "Hill Harper"],
+  director: "David Shore",
+  imdb: 8.0
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "The Rookie",
+  plot: "A man in his forties joins the LAPD as its oldest rookie and must navigate the challenges of police work.",
+  cast: ["Nathan Fillion", "Alyssa Diaz", "Richard T. Jones"],
+  director: "Alexi Hawley",
+  imdb: 8.0
+},
+ {
+    type: "series",
+    genre: "Drama",
+    title: "The End of the F***ing World",
+    plot: "Two misfit teenagers embark on a darkly comic road trip, discovering love, danger, and self-discovery along the way.",
+    cast: ["Jessica Barden", "Alex Lawther", "Gemma Whelan"],
+    creators: ["Jonathan Entwistle", "Lucy Tcherniak"],
+    imdb: 8.0
+  },
+{
+  type: "series",
+  genre: "Drama",
+  title: "The Blacklist",
+  plot: "A former criminal mastermind turns himself in to the FBI and helps capture high-profile criminals on his terms.",
+  cast: ["James Spader", "Megan Boone", "Diego Klattenhoff"],
+  director: "Jon Bokenkamp",
+  imdb: 7.9
+},
+ {
+    type: "series",
+    genre: "Drama",
+    title: "The Umbrella Academy",
+    plot: "A dysfunctional family of adopted superhero siblings reunites to solve the mystery of their father's death and prevent an impending apocalypse.",
+    cast: ["Elliot Page", "Tom Hopper", "David Castañeda"],
+    creator: "Steve Blackman",
+    imdb: 7.8
+  },
+{
+  type: "series",
+  genre: "Drama",
+  title: "Vis a Vis",
+  plot: "A young naive woman ends up in a high-security women’s prison, where she must learn to survive and navigate alliances, betrayals, and the harsh reality behind bars.",
+  cast: ["Maggie Civantos", "Najwa Nimri", "Alba Flores"],
+  director: "Álex Pina",
+  imdb: 7.8
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Grey's Anatomy",
+  plot: "A medical drama following the personal and professional lives of surgical interns and their mentors.",
+  cast: ["Ellen Pompeo", "Chandra Wilson", "James Pickens Jr."],
+  director: "Shonda Rhimes",
+  imdb: 7.6
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Ginny & Georgia",
+  plot: "A free-spirited mom and her teenage daughter navigate life and relationships in a new town.",
+  cast: ["Brianne Howey", "Antonia Gentry", "Diesel La Torraca"],
+  director: "Sarah Lampert",
+  imdb: 7.5
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Gossip Girl",
+  plot: "A group of wealthy teenagers in Manhattan’s Upper East Side deal with drama, secrets, and betrayal.",
+  cast: ["Blake Lively", "Leighton Meester", "Penn Badgley"],
+  director: "Josh Schwartz, Stephanie Savage",
+  imdb: 7.5
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Lupin",
+  plot: "A gentleman thief inspired by the adventures of Arsène Lupin sets out to avenge his father for an injustice.",
+  cast: ["Omar Sy", "Ludivine Sagnier", "Clotilde Hesme"],
+  director: "George Kay, François Uzan",
+  imdb: 7.5
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "13 Reasons Why",
+  plot: "A teenager uncovers the story behind a classmate's tragic decision to end her life through a series of tapes.",
+  cast: ["Dylan Minnette", "Katherine Langford", "Christian Navarro"],
+  director: "Brian Yorkey",
+  imdb: 7.4
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Pretty Little Liars",
+  plot: "Four friends are tormented by an anonymous figure who threatens to reveal their darkest secrets, unraveling mysteries in their town.",
+  cast: ["Troian Bellisario", "Ashley Benson", "Lucy Hale"],
+  director: "I. Marlene King",
+  imdb: 7.3
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "The Society",
+  plot: "A group of teenagers must learn to run their own community after the rest of their town disappears.",
+  cast: ["Kathryn Newton", "Gideon Adlon", "Sean Berdy"],
+  director: "Christopher Keyser",
+  imdb: 7.1
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Elite",
+  plot: "When three working-class teens enroll in an exclusive private school in Spain, clashes ensue between them and the wealthy students.",
+  cast: ["Itzan Escamilla", "Miguel Bernardeau", "Arón Piper"],
+  director: "Carlos Montero, Darío Madrona",
+  imdb: 7.1
+},
+{
+    type: "series",
+    genre: "Drama",
+    title: "Baby",
+    plot: "Inspired by a real scandal in Rome, two high school girls seek independence and excitement, leading them into a secret world of relationships and nightlife.",
+    cast: ["Benedetta Porcaroli", "Alice Pagani", "Riccardo Mandolini"],
+    creators: ["Antonio Le Fosse", "Giancarlo Fontana", "Fabio Mollo"],
+    imdb: 6.9
+  },
+{
+  type: "series",
+  genre: "Drama",
+  title: "Control Z",
+  plot: "When a hacker exposes students’ secrets at a Mexican high school, socially isolated but observant Sofía works to uncover the culprit.",
+  cast: ["Ana Valeria Becerril", "Michael Ronda", "Yankel Stevan"],
+  director: "Carlos Quintanilla",
+  imdb: 6.8
+},
+{
+  type: "series",
+  genre: "Drama",
+  title: "Riverdale",
+  plot: "A dark twist on the Archie Comics characters, following a group of teens in a small town as secrets, crime, and intrigue unfold.",
+  cast: ["KJ Apa", "Lili Reinhart", "Camila Mendes"],
+  director: "Roberto Aguirre-Sacasa",
+  imdb: 6.4
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "The Lord of the Rings",
+  plot: "A hobbit, Frodo, sets out on a perilous journey to destroy the One Ring and save Middle-earth from the Dark Lord Sauron.",
+  cast: ["Elijah Wood", "Ian McKellen", "Viggo Mortensen"],
+  director: "Peter Jackson",
+  imdb: 8.8
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Pirates of the Caribbean",
+  plot: "Captain Jack Sparrow navigates dangerous seas, curses, and rival pirates while trying to reclaim his ship and freedom.",
+  cast: ["Johnny Depp", "Orlando Bloom", "Keira Knightley"],
+  director: "Gore Verbinski",
+  imdb: 8.1
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Life of Pi",
+  plot: "A young man survives a shipwreck and shares a lifeboat with a Bengal tiger, facing spiritual and physical challenges.",
+  cast: ["Suraj Sharma", "Irrfan Khan", "Adil Hussain"],
+  director: "Ang Lee",
+  imdb: 7.9
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "The Hobbit",
+  plot: "Bilbo Baggins embarks on a quest with dwarves to reclaim their homeland from the dragon Smaug.",
+  cast: ["Martin Freeman", "Ian McKellen", "Richard Armitage"],
+  director: "Peter Jackson",
+  imdb: 7.8
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Edward Scissorhands",
+  plot: "A gentle man with scissors for hands is taken in by a suburban family and struggles to adapt to society.",
+  cast: ["Johnny Depp", "Winona Ryder", "Dianne Wiest"],
+  director: "Tim Burton",
+  imdb: 7.8
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Harry Potter",
+  plot: "A young wizard discovers his magical heritage and attends Hogwarts School, facing dark forces led by Lord Voldemort.",
+  cast: ["Daniel Radcliffe", "Emma Watson", "Rupert Grint"],
+  director: "Chris Columbus",
+  imdb: 7.7
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "A Monster Calls",
+  plot: "A young boy deals with his mother's terminal illness with the help of a fantastical tree monster.",
+  cast: ["Lewis MacDougall", "Felicity Jones", "Sigourney Weaver"],
+  director: "J.A. Bayona",
+  imdb: 7.4
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "The Shape of Water",
+  plot: "A mute woman forms a unique bond with a captured amphibious creature in a secret government lab.",
+  cast: ["Sally Hawkins", "Michael Shannon", "Richard Jenkins"],
+  director: "Guillermo del Toro",
+  imdb: 7.3
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "The Jungle Book",
+  plot: "An orphaned boy raised by wolves goes on a journey of self-discovery in the jungle with animal friends.",
+  cast: ["Neel Sethi", "Bill Murray", "Ben Kingsley"],
+  director: "Jon Favreau",
+  imdb: 7.3
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Fantastic Beasts and Where to Find Them",
+  plot: "Magizoologist Newt Scamander arrives in 1920s New York with a magical suitcase of creatures that escape, causing chaos.",
+  cast: ["Eddie Redmayne", "Katherine Waterston", "Dan Fogler"],
+  director: "David Yates",
+  imdb: 7.2
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Enchanted",
+  plot: "A princess from a fairy tale world is magically transported to modern-day New York, navigating love and adventure.",
+  cast: ["Amy Adams", "Patrick Dempsey", "James Marsden"],
+  director: "Kevin Lima",
+  imdb: 7.1
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Beauty and the Beast",
+  plot: "A young woman sacrifices herself for her father and discovers love in a cursed prince living as a beast.",
+  cast: ["Emma Watson", "Dan Stevens", "Luke Evans"],
+  director: "Bill Condon",
+  imdb: 7.1
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Aladdin",
+  plot: "A young street urchin discovers a magical lamp and teams up with a genie to win the heart of a princess and defeat an evil sorcerer.",
+  cast: ["Mena Massoud", "Naomi Scott", "Will Smith"],
+  director: "Guy Ritchie",
+  imdb: 6.9
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Maleficent",
+  plot: "A powerful fairy seeks revenge after being betrayed, but forms an unexpected bond with a young princess.",
+  cast: ["Angelina Jolie", "Elle Fanning", "Sharlto Copley"],
+  director: "Robert Stromberg",
+  imdb: 6.9
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Cinderella",
+  plot: "A young woman overcomes her cruel stepmother to attend the royal ball and find her true love.",
+  cast: ["Lily James", "Cate Blanchett", "Richard Madden"],
+  director: "Kenneth Branagh",
+  imdb: 6.9
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Charlie and the Chocolate Factory",
+  plot: "A poor boy wins a tour of a magical chocolate factory owned by the eccentric Willy Wonka.",
+  cast: ["Johnny Depp", "Freddie Highmore", "David Kelly"],
+  director: "Tim Burton",
+  imdb: 6.7
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Warcraft",
+  plot: "Humans and orcs clash in a battle to survive, as heroes emerge from both sides in a fantastical world.",
+  cast: ["Travis Fimmel", "Paula Patton", "Ben Foster"],
+  director: "Duncan Jones",
+  imdb: 6.7
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Miss Peregrine's Home for Peculiar Children",
+  plot: "A teenager discovers a hidden orphanage for children with extraordinary abilities, and uncovers dark secrets.",
+  cast: ["Eva Green", "Asa Butterfield", "Ella Purnell"],
+  director: "Tim Burton",
+  imdb: 6.7
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Night at the Museum",
+  plot: "A night guard discovers that the exhibits at the museum magically come to life after dark.",
+  cast: ["Ben Stiller", "Robin Williams", "Owen Wilson"],
+  director: "Shawn Levy",
+  imdb: 6.5
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Alice in Wonderland",
+  plot: "Alice returns to the magical world she first visited as a child and embarks on a fantastical adventure.",
+  cast: ["Mia Wasikowska", "Johnny Depp", "Anne Hathaway"],
+  director: "Tim Burton",
+  imdb: 6.4
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Jack the Giant Slayer",
+  plot: "A young farmhand must rescue a princess after giants invade the human world through a magical portal.",
+  cast: ["Nicholas Hoult", "Eleanor Tomlinson", "Stanley Tucci"],
+  director: "Bryan Singer",
+  imdb: 6.3
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Zathura",
+  plot: "Two brothers play a mysterious board game that transports their house into outer space, facing danger and adventure.",
+  cast: ["Jonah Bobo", "Josh Hutcherson", "Dax Shepard"],
+  director: "Jon Favreau",
+  imdb: 6.3
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Ella Enchanted",
+  plot: "A young woman under a spell of obedience embarks on a quest to break the curse and discover her independence.",
+  cast: ["Anne Hathaway", "Hugh Dancy", "Cary Elwes"],
+  director: "Tommy O'Haver",
+  imdb: 6.3
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "The Legend of Tarzan",
+  plot: "Tarzan, having acclimated to London, returns to the Congo to investigate exploitation of the native population.",
+  cast: ["Alexander Skarsgård", "Margot Robbie", "Samuel L. Jackson"],
+  director: "David Yates",
+  imdb: 6.2
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Gods of Egypt",
+  plot: "A mortal hero teams up with the god Horus to save the world from Set, the god of darkness.",
+  cast: ["Brenton Thwaites", "Nikolaj Coster-Waldau", "Gerard Butler"],
+  director: "Alex Proyas",
+  imdb: 5.4
+},
+{
+  type: "movie",
+  genre: "Fantasy",
+  title: "Twilight",
+  plot: "A teenage girl falls in love with a mysterious vampire, facing danger and supernatural complications.",
+  cast: ["Kristen Stewart", "Robert Pattinson", "Taylor Lautner"],
+  director: "Catherine Hardwicke",
+  imdb: 5.3
+},
+{
+  type: "series",
+  genre: "Fantasy",
+  title: "House of the Dragon",
+  plot: "Set 200 years before Game of Thrones, the Targaryen dynasty faces political and familial struggles over the Iron Throne.",
+  cast: ["Paddy Considine", "Matt Smith", "Emma D'Arcy"],
+  director: "Miguel Sapochnik",
+  imdb: 8.3
+},
+{
+  type: "series",
+  genre: "Fantasy",
+  title: "Outlander",
+  plot: "A World War II nurse is transported back to 18th century Scotland, where she navigates love, danger, and political intrigue.",
+  cast: ["Caitriona Balfe", "Sam Heughan", "Tobias Menzies"],
+  director: "Ronald D. Moore",
+  imdb: 8.3
+},
+{
+  type: "series",
+  genre: "Fantasy",
+  title: "Lucifer",
+  plot: "The Devil abandons Hell to live in Los Angeles, helping the LAPD solve crimes while exploring his own existential struggles.",
+  cast: ["Tom Ellis", "Lauren German", "DB Woodside"],
+  director: "Tom Kapinos",
+  imdb: 8.0
+},
+{
+  type: "series",
+  genre: "Fantasy",
+  title: "The Witcher",
+  plot: "Geralt of Rivia, a monster hunter, navigates a world full of magic, political intrigue, and dangerous creatures.",
+  cast: ["Henry Cavill", "Anya Chalotra", "Freya Allan"],
+  director: "Lauren Schmidt Hissrich",
+  imdb: 7.9
+},
+{
+  type: "series",
+  genre: "Fantasy",
+  title: "See",
+  plot: "In a future where humanity has lost the sense of sight, a tribe fights to protect their children born with vision.",
+  cast: ["Jason Momoa", "Alfre Woodard", "Sylvia Hoeks"],
+  director: "Steven Knight",
+  imdb: 7.6
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "Forrest Gump",
+  plot: "The extraordinary life of Forrest Gump, a man with a low IQ, as he experiences historical events, love, and friendship.",
+  cast: ["Tom Hanks", "Robin Wright", "Gary Sinise"],
+  director: "Robert Zemeckis",
+  imdb: 8.8
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "Before Sunrise",
+  plot: "Two strangers meet on a train and spend a night together in Vienna, forming a deep connection and sharing life stories.",
+  cast: ["Ethan Hawke", "Julie Delpy", "Andrea Eckert"],
+  director: "Richard Linklater",
+  imdb: 8.1
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "La La Land",
+  plot: "A jazz musician and an aspiring actress fall in love while pursuing their dreams in Los Angeles.",
+  cast: ["Ryan Gosling", "Emma Stone", "Rosemarie DeWitt"],
+  director: "Damien Chazelle",
+  imdb: 8.0
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "Titanic",
+  plot: "A young couple from different social classes fall in love aboard the ill-fated RMS Titanic.",
+  cast: ["Leonardo DiCaprio", "Kate Winslet", "Billy Zane"],
+  director: "James Cameron",
+  imdb: 7.9
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "The Notebook",
+  plot: "A passionate love story between a young couple from different social backgrounds, told through the memories of an elderly man.",
+  cast: ["Ryan Gosling", "Rachel McAdams", "James Garner"],
+  director: "Nick Cassavetes",
+  imdb: 7.8
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "Atonement",
+  plot: "A young girl's false accusation changes the lives of two lovers forever during World War II.",
+  cast: ["Keira Knightley", "James McAvoy", "Saoirse Ronan"],
+  director: "Joe Wright",
+  imdb: 7.8
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "Pride & Prejudice",
+  plot: "In 19th century England, Elizabeth Bennet navigates love, social expectations, and misunderstandings with Mr. Darcy.",
+  cast: ["Keira Knightley", "Matthew Macfadyen", "Brenda Blethyn"],
+  director: "Joe Wright",
+  imdb: 7.8
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "The Curious Case of Benjamin Button",
+  plot: "A man is born old and ages backwards, experiencing love and loss in a unique life journey.",
+  cast: ["Brad Pitt", "Cate Blanchett", "Taraji P. Henson"],
+  director: "David Fincher",
+  imdb: 7.8
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "The Theory of Everything",
+  plot: "The life story of renowned physicist Stephen Hawking, focusing on his relationship with his first wife Jane and his groundbreaking scientific achievements.",
+  cast: ["Eddie Redmayne", "Felicity Jones", "Charlie Cox"],
+  director: "James Marsh",
+  imdb: 7.7
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "500 Days of Summer",
+  plot: "A romantic comedy-drama that explores the highs and lows of a relationship in a nonlinear narrative.",
+  cast: ["Joseph Gordon-Levitt", "Zooey Deschanel", "Geoffrey Arend"],
+  director: "Marc Webb",
+  imdb: 7.6
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "The Fault in Our Stars",
+  plot: "Two teenagers with cancer meet at a support group and embark on a journey of love, hope, and heartbreak.",
+  cast: ["Shailene Woodley", "Ansel Elgort", "Nat Wolff"],
+  director: "Josh Boone",
+  imdb: 7.6
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "10 Things I Hate About You",
+  plot: "A modern adaptation of Shakespeare's Taming of the Shrew, where high school romance takes unexpected turns.",
+  cast: ["Heath Ledger", "Julia Stiles", "Joseph Gordon-Levitt"],
+  director: "Gil Junger",
+  imdb: 7.4
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "Me Before You",
+  plot: "A young woman becomes a caregiver for a paralyzed man, and their bond grows into a deep romance.",
+  cast: ["Emilia Clarke", "Sam Claflin", "Janet McTeer"],
+  director: "Thea Sharrock",
+  imdb: 7.4
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "Nothing Hill",
+  plot: "A London bookseller and a famous actress meet and fall in love, facing challenges due to their different worlds.",
+  cast: ["Hugh Grant", "Julia Roberts", "Rhys Ifans"],
+  director: "Roger Michell",
+  imdb: 7.2
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "Five Feet Apart",
+  plot: "Two teenagers with cystic fibrosis fall in love but must maintain a safe physical distance to protect their health.",
+  cast: ["Cole Sprouse", "Haley Lu Richardson", "Moises Arias"],
+  director: "Justin Baldoni",
+  imdb: 7.2
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "The Age of Adaline",
+  plot: "A woman stops aging after an accident and lives a solitary life until she meets a man who may change everything.",
+  cast: ["Blake Lively", "Michiel Huisman", "Harrison Ford"],
+  director: "Lee Toland Krieger",
+  imdb: 7.2
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "Pretty Woman",
+  plot: "A wealthy businessman hires a charming prostitute, and they develop an unexpected romantic relationship.",
+  cast: ["Richard Gere", "Julia Roberts", "Ralph Bellamy"],
+  director: "Garry Marshall",
+  imdb: 7.1
+},
+ {
+    type: "movie",
+    genre: "Romance",
+    title: "To All the Boys I've Loved Before",
+    plot: "A teenage girl's secret love letters are exposed, turning her quiet high school life upside down as she navigates unexpected relationships.",
+    cast: ["Lana Condor", "Noah Centineo", "Janel Parrish"],
+    director: "Susan Johnson",
+    imdb: 7.0
+  },
+{
+  type: "movie",
+  genre: "Romance",
+  title: "The Proposal",
+  plot: "A high-powered book editor forces her assistant to marry her to avoid deportation, leading to unexpected romance.",
+  cast: ["Sandra Bullock", "Ryan Reynolds", "Mary Steenburgen"],
+  director: "Anne Fletcher",
+  imdb: 6.8
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "Romeo + Juliet",
+  plot: "A modern adaptation of Shakespeare's classic tragedy of star-crossed lovers in a contemporary setting.",
+  cast: ["Leonardo DiCaprio", "Claire Danes", "John Leguizamo"],
+  director: "Baz Luhrmann",
+  imdb: 6.7
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "How to Lose a Guy in 10 Days",
+  plot: "A magazine writer tries to drive away a man as part of a story, but real feelings complicate the plan.",
+  cast: ["Kate Hudson", "Matthew McConaughey", "Adam Goldberg"],
+  director: "Donald Petrie",
+  imdb: 6.5
+},
+{
+  type: "movie",
+  genre: "Romance",
+  title: "Culpa Mía",
+  plot: "A young couple navigates forbidden love, family pressures, and personal challenges in a dramatic romance.",
+  cast: ["Julián Gil", "Aura Cristina Geithner", "Alejandro López"],
+  director: "Alejandro Fernández Almendras",
+  imdb: 6.1
+},
+  {
+    type: "movie",
+    genre: "Romance",
+    title: "The Kissing Booth",
+    plot: "When a high school student is forced to confront her secret crush at a kissing booth, her friendship and love life spiral into unexpected challenges.",
+    cast: ["Joey King", "Jacob Elordi", "Joel Courtney"],
+    director: "Vince Marcello",
+    imdb: 5.9
+  },
+   {
+    type: "movie",
+    genre: "Romance",
+    title: "Through My Window",
+    plot: "Raquel, a teenage girl, secretly obsesses over her mysterious neighbor Ares, leading to an unexpected and intense romance that challenges their lives.",
+    cast: ["Clara Galle", "Julio Peña", "Guillermo Lasheras"],
+    director: "Marçal Forés",
+    imdb: 5.5
+  },
+{
+  type: "movie",
+  genre: "Romance",
+  title: "After",
+  plot: "A young woman falls for a mysterious man in college, leading to a passionate and tumultuous romance.",
+  cast: ["Josephine Langford", "Hero Fiennes Tiffin", "Khadijha Red Thunder"],
+  director: "Jenny Gage",
+  imdb: 5.3
+},
+{
+  type: "series",
+  genre: "Romance",
+  title: "Anne with an E",
+  plot: "An orphaned girl with a fiery spirit navigates life, love, and family in a small town while seeking her place in the world.",
+  cast: ["Amybeth McNulty", "Geraldine James", "R.H. Thomson"],
+  director: "Moira Walley-Beckett",
+  imdb: 8.6
+},
+ {
+    type: "series",
+    genre: "Romance",
+    title: "Never Have I Ever",
+    plot: "A first-generation Indian-American teenager navigates high school, friendships, and complicated love life while dealing with the loss of her father.",
+    cast: ["Maitreyi Ramakrishnan", "Darren Barnet", "Jaren Lewison"],
+    creators: ["Mindy Kaling", "Lang Fisher"],
+    imdb: 7.8
+  },
+  {
+  type: "series",
+  genre: "Romance",
+  title: "You",
+  plot: "A bookstore manager becomes obsessively infatuated with a woman, using extreme measures to insert himself into her life.",
+  cast: ["Penn Badgley", "Victoria Pedretti", "Elizabeth Lail"],
+  director: "Greg Berlanti",
+  imdb: 7.6
+},
+{
+  type: "series",
+  genre: "Romance",
+  title: "The Summer I Turned Pretty",
+  plot: "A girl experiences love, heartbreak, and self-discovery during one transformative summer with family and friends.",
+  cast: ["Lola Tung", "Christopher Briney", "Rachel Blanchard"],
+  director: "Jenny Han",
+  imdb: 7.3
+},
+{
+  type: "series",
+  genre: "Romance",
+  title: "Tell Me Lies",
+  plot: "A young woman's romantic relationship is entangled with secrets, lies, and emotional challenges.",
+  cast: ["Grace Van Patten", "Jackson White", "Katie Finneran"],
+  director: "Meghan Martin",
+  imdb: 7.0
+},
+{
+  type: "movie",
+  genre: "Documentary",
+  title: "Senna",
+  plot: "A documentary on the life and tragic death of Brazilian Formula One racing driver Ayrton Senna.",
+  cast: ["Ayrton Senna", "Ron Dennis", "Frank Williams"],
+  director: "Asif Kapadia",
+  imdb: 8.5
+},
+{
+  type: "movie",
+  genre: "Documentary",
+  title: "The Remarkable Life of Ibelin",
+  plot: "A documentary exploring the extraordinary life and achievements of Ibelin.",
+  cast: ["Person A", "Person B", "Person C"],
+  director: "Director X",
+  imdb: 8.2
+},
+{
+  type: "movie",
+  genre: "Documentary",
+  title: "The Fog of War",
+  plot: "An exploration of the complexities of war through the eyes of former U.S. Secretary of Defense Robert S. McNamara.",
+  cast: ["Robert S. McNamara", "Hugh Todd", "Daniel Ellsberg"],
+  director: "Errol Morris",
+  imdb: 8.0
+},
+{
+  type: "movie",
+  genre: "Documentary",
+  title: "Bohemian Rhapsody",
+  plot: "A documentary-style biopic exploring the rise of the legendary rock band Queen and its iconic lead singer Freddie Mercury.",
+  cast: ["Rami Malek", "Lucy Boynton", "Gwilym Lee"],
+  director: "Bryan Singer",
+  imdb: 7.9
+},
+{
+  type: "movie",
+  genre: "Documentary",
+  title: "The Social Dilemma",
+  plot: "Explores the dangerous human impact of social networking, with tech experts sounding the alarm on their own creations.",
+  cast: ["Tristan Harris", "Jeff Seibert", "Justin Rosenstein"],
+  director: "Jeff Orlowski",
+  imdb: 7.6
+},
+{
+  type: "movie",
+  genre: "Documentary",
+  title: "Free to Play",
+  plot: "Follows three gamers competing in a million-dollar tournament for the popular video game Dota 2.",
+  cast: ["Danil 'Dendi' Ishutin", "Clinton 'Fear' Loomis", "Jeremy 'BuLba' Sosbee"],
+  director: "Piers Handling",
+  imdb: 7.6
+},
+{
+  type: "movie",
+  genre: "Documentary",
+  title: "The Truffle Hunters",
+  plot: "Follows elderly truffle hunters in Italy and their quest to find the world's most expensive delicacy.",
+  cast: ["Person A", "Person B", "Person C"],
+  director: "Michael Dweck, Gregory Kershaw",
+  imdb: 7.3
+},
+{
+  type: "movie",
+  genre: "Documentary",
+  title: "The Founder",
+  plot: "The story of Ray Kroc, a struggling salesman who turned McDonald's into a global fast-food empire.",
+  cast: ["Michael Keaton", "Nick Offerman", "John Carroll Lynch"],
+  director: "John Lee Hancock",
+  imdb: 7.2
+},
+{
+  type: "movie",
+  genre: "Documentary",
+  title: "Everest",
+  plot: "A documentary capturing the real-life perilous expedition of climbers attempting to summit Mount Everest.",
+  cast: ["Pasang Lhamu Sherpa", "Rob Hall", "Scott Fischer"],
+  director: "Louise Osmond",
+  imdb: 7.1
+},
+{
+  type: "movie",
+  genre: "Documentary",
+  title: "The Menendez Brothers",
+  plot: "Examines the infamous Menendez brothers murder case through interviews, archival footage, and legal analysis.",
+  cast: ["Erik Menendez", "Lyle Menendez", "Prosecutors"],
+  director: "Lance Oppenheim",
+  imdb: 7.0
+},
+{
+  type: "movie",
+  genre: "Documentary",
+  title: "Last Breath",
+  plot: "A harrowing story of a diver stranded on the seabed, fighting against the odds to survive.",
+  cast: ["Chris Lemons", "Chris Brockbank", "James Campbell"],
+  director: "Richard da Costa",
+  imdb: 6.6
+},
+{
+  type: "series",
+  genre: "Documentary",
+  title: "Our Planet",
+  plot: "A visually stunning exploration of Earth's natural wonders and the impact of human activity on wildlife and habitats.",
+  cast: ["David Attenborough"],
+  director: "Alastair Fothergill",
+  imdb: 9.2
+},
+{
+  type: "series",
+  genre: "Documentary",
+  title: "The Last Dance",
+  plot: "A chronicle of Michael Jordan's career, focusing on his final season with the Chicago Bulls and their pursuit of a sixth NBA title.",
+  cast: ["Michael Jordan", "Scottie Pippen", "Dennis Rodman"],
+  director: "Jason Hehir",
+  imdb: 9.0
+},
+{
+  type: "series",
+  genre: "Documentary",
+  title: "Clarkson's Farm",
+  plot: "Follow Jeremy Clarkson as he attempts to run a farm in the English countryside, facing unexpected challenges and comedic mishaps.",
+  cast: ["Jeremy Clarkson"],
+  director: "Ben Bell",
+  imdb: 9.0
+},
+{
+  type: "series",
+  genre: "Documentary",
+  title: "The Beatles: Get Back",
+  plot: "A detailed look at The Beatles' recording sessions during the making of their final album, capturing the creative process and personal dynamics.",
+  cast: ["John Lennon", "Paul McCartney", "George Harrison", "Ringo Starr"],
+  director: "Peter Jackson",
+  imdb: 8.9
+},
+{
+  type: "series",
+  genre: "Documentary",
+  title: "When They See Us",
+  plot: "A dramatized documentary series telling the story of the Central Park Five and the injustices they faced in the legal system.",
+  cast: ["Asante Blackk", "Caleel Harris", "Jharrel Jerome"],
+  director: "Ava DuVernay",
+  imdb: 8.8
+},
+{
+  type: "series",
+  genre: "Documentary",
+  title: "One Strange Rock",
+  plot: "Explores the extraordinary story of Earth, its unique environment, and the fragility of life on our planet.",
+  cast: ["Will Smith", "Chris Hadfield"],
+  director: "National Geographic",
+  imdb: 8.7
+},
+{
+  type: "series",
+  genre: "Documentary",
+  title: "Lenox Hill",
+  plot: "Follows four doctors at Lenox Hill Hospital in New York, showing their challenges and triumphs in patient care.",
+  cast: ["Dr. David Luu", "Dr. John Boockvar", "Dr. Mirtha Macri", "Dr. Amanda Little-Richardson"],
+  director: "Eliot Rausch",
+  imdb: 8.6
+},
+{
+  type: "series",
+  genre: "Documentary",
+  title: "Formula 1: Drive to Survive",
+  plot: "A behind-the-scenes look at the drivers, teams, and rivalries of the Formula 1 World Championship.",
+  cast: ["Lewis Hamilton", "Max Verstappen", "Sebastian Vettel"],
+  director: "James Gay-Rees",
+  imdb: 8.5
+},
+{
+  type: "series",
+  genre: "Documentary",
+  title: "Last Chance U",
+  plot: "Follows junior college football teams and their players as they fight for a second chance to achieve their dreams.",
+  cast: ["Coach Buddy Stephens", "Kenny Shedd", "Quinn Porter"],
+  director: "Greg Whiteley",
+  imdb: 8.4
+},
+{
+  type: "series",
+  genre: "Documentary",
+  title: "Wild Wild Country",
+  plot: "Explores the controversial story of the Rajneeshpuram community in Oregon, its conflicts with locals, and eventual downfall.",
+  cast: ["Ma Anand Sheela", "Bhagwan Shree Rajneesh", "Philip Toelkes"],
+  director: "Chapman Way, Maclain Way",
+  imdb: 8.1
+},
+{
+  type: "series",
+  genre: "Documentary",
+  title: "Rise of Empires: Ottoman",
+  plot: "A historical documentary series chronicling the rise of the Ottoman Empire, focusing on key battles and influential leaders.",
+  cast: ["Halit Ergenç", "Engin Altan Düzyatan", "Uğur Güneş"],
+  director: "Faruk Teber",
+  imdb: 8.0
+},
+{
+  type: "series",
+  genre: "Documentary",
+  title: "Monster",
+  plot: "An anthology series about high-profile crimes or killers that captured public attention and notoriety.",
+  cast: ["Evan Peters","Richard Jenkins","Cooper Koch"],
+  director: "Ryan Murphy,Ian Brennan",
+  imdb: 7.8
+},
+{
+  type: "series",
+  genre: "Documentary",
+  title: "The Pharmacist",
+  plot: "A small-town pharmacist investigates a tragedy in his community, uncovering the opioid epidemic's impact on society.",
+  cast: ["Dan Schneider"],
+  director: "Agnès Henneton",
+  imdb: 7.7
+},
+{
+  type: "series",
+  genre: "Documentary",
+  title: "I Am a Killer",
+  plot: "Explores the stories of death row inmates, focusing on their crimes and personal reflections.",
+  cast: ["Various Inmates"],
+  director: "Erik Nelson",
+  imdb: 7.3
+},
+{
+  type: "series",
+  genre: "Documentary",
+  title: "The Family",
+  plot: "Investigates a secretive Christian conservative organization and its influence on American politics.",
+  cast: ["Jeff Sharlet"],
+  director: "Jeff Sharlet",
+  imdb: 6.4
+},
+{
+  type: "series",
+  genre: "Documentary",
+  title: "I Am Georgina",
+  plot: "Follows the life of Georgina Rodríguez, exploring her family, career, and personal experiences.",
+  cast: ["Georgina Rodríguez"],
+  director: "Various",
+  imdb: 4.1
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "The Lion King",
+  plot: "A young lion prince flees his kingdom after the murder of his father, only to learn the true meaning of responsibility and bravery.",
+  cast: ["Matthew Broderick", "James Earl Jones", "Jeremy Irons"],
+  director: "Roger Allers, Rob Minkoff",
+  imdb: 8.5
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Coco",
+  plot: "A young boy journeys to the Land of the Dead to uncover his family's long-hidden musical legacy.",
+  cast: ["Anthony Gonzalez", "Gael García Bernal", "Benjamin Bratt"],
+  director: "Lee Unkrich, Adrian Molina",
+  imdb: 8.4
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Wall-E",
+  plot: "A small waste-collecting robot inadvertently embarks on a space journey that will decide the fate of mankind.",
+  cast: ["Ben Burtt", "Elissa Knight", "Jeff Garlin"],
+  director: "Andrew Stanton",
+  imdb: 8.4
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Toy Story",
+  plot: "A cowboy doll feels threatened when a new spaceman figure supplants him as top toy in a boy's room.",
+  cast: ["Tom Hanks", "Tim Allen", "Don Rickles"],
+  director: "John Lasseter",
+  imdb: 8.3
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Up",
+  plot: "An elderly man ties thousands of balloons to his house and flies to South America, inadvertently taking a young stowaway.",
+  cast: ["Edward Asner", "Christopher Plummer", "Jordan Nagai"],
+  director: "Pete Docter, Bob Peterson",
+  imdb: 8.3
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Finding Nemo",
+  plot: "A clownfish sets out on a journey to rescue his son, encountering challenges and new friends along the way.",
+  cast: ["Albert Brooks", "Ellen DeGeneres", "Alexander Gould"],
+  director: "Andrew Stanton, Lee Unkrich",
+  imdb: 8.2
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Inside Out",
+  plot: "Personified emotions guide a young girl through a difficult life change, showing how complex feelings shape our experiences.",
+  cast: ["Amy Poehler", "Phyllis Smith", "Richard Kind"],
+  director: "Pete Docter, Ronnie del Carmen",
+  imdb: 8.1
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "How to Train Your Dragon",
+  plot: "A young Viking befriends a dragon, challenging his tribe's long-standing prejudices and forming a unique bond.",
+  cast: ["Jay Baruchel", "Gerard Butler", "America Ferrera"],
+  director: "Dean DeBlois, Chris Sanders",
+  imdb: 8.1
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Monsters, Inc.",
+  plot: "Two monsters, tasked with scaring children for energy, face a crisis when a child enters their world.",
+  cast: ["Billy Crystal", "John Goodman", "Mary Gibbs"],
+  director: "Pete Docter, David Silverman, Lee Unkrich",
+  imdb: 8.1
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Ratatouille",
+  plot: "A rat with a passion for cooking makes an unlikely alliance with a young kitchen worker to pursue his culinary dreams.",
+  cast: ["Patton Oswalt", "Ian Holm", "Lou Romano"],
+  director: "Brad Bird, Jan Pinkava",
+  imdb: 8.1
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Beauty and the Beast",
+  plot: "A young woman learns to love a prince cursed to live as a beast, discovering inner beauty and kindness.",
+  cast: ["Paige O'Hara", "Robby Benson", "Jerry Orbach"],
+  director: "Gary Trousdale, Kirk Wise",
+  imdb: 8.0
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Soul",
+  plot: "A musician's soul is separated from his body and embarks on a journey to understand life, passion, and purpose.",
+  cast: ["Jamie Foxx", "Tina Fey", "Graham Norton"],
+  director: "Pete Docter, Kemp Powers",
+  imdb: 8.0
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Aladdin",
+  plot: "A street-smart young man finds a magical lamp and teams up with a genie to win a princess's heart and defeat an evil sorcerer.",
+  cast: ["Robin Williams", "Scott Weinger", "Linda Larkin"],
+  director: "Ron Clements, John Musker",
+  imdb: 8.0
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "The Incredibles",
+  plot: "A family of superheroes struggles to live a normal life but must save the world when a new threat emerges.",
+  cast: ["Craig T. Nelson", "Holly Hunter", "Samuel L. Jackson"],
+  director: "Brad Bird",
+  imdb: 8.0
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Zootopia",
+  plot: "A rookie bunny cop and a cynical con artist fox must work together to uncover a conspiracy in a city of anthropomorphic animals.",
+  cast: ["Ginnifer Goodwin", "Jason Bateman", "Idris Elba"],
+  director: "Byron Howard, Rich Moore",
+  imdb: 8.0
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Shrek",
+  plot: "An ogre sets out to rescue a princess for a scheming lord, discovering friendship, love, and self-acceptance.",
+  cast: ["Mike Myers", "Eddie Murphy", "Cameron Diaz"],
+  director: "Andrew Adamson, Vicky Jenson",
+  imdb: 7.9
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Big Hero 6",
+  plot: "A young robotics prodigy forms a superhero team to combat a mysterious villain in the futuristic city of San Fransokyo.",
+  cast: ["Ryan Potter", "Scott Adsit", "Daniel Henney"],
+  director: "Don Hall, Chris Williams",
+  imdb: 7.8
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Wreck-It Ralph",
+  plot: "An arcade villain embarks on a journey to prove he can be a hero, discovering friendship and self-worth along the way.",
+  cast: ["John C. Reilly", "Sarah Silverman", "Jack McBrayer"],
+  director: "Rich Moore, Phil Johnston",
+  imdb: 7.7
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Tangled",
+  plot: "A long-lost princess with magical hair teams up with a thief to escape her captor and discover her true identity.",
+  cast: ["Mandy Moore", "Zachary Levi", "Donna Murphy"],
+  director: "Nathan Greno, Byron Howard",
+  imdb: 7.7
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Mulan",
+  plot: "A young woman disguises herself as a man to take her father's place in the army and defend her country.",
+  cast: ["Ming-Na Wen", "Eddie Murphy", "BD Wong"],
+  director: "Barry Cook, Tony Bancroft",
+  imdb: 7.7
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Moana",
+  plot: "A young girl sets sail on a daring journey to save her people, guided by the demigod Maui and her own courage.",
+  cast: ["Auli'i Cravalho", "Dwayne Johnson", "Rachel House"],
+  director: "Ron Clements, John Musker",
+  imdb: 7.6
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Kung Fu Panda",
+  plot: "A clumsy panda is chosen as the Dragon Warrior and must defend his valley from an evil snow leopard.",
+  cast: ["Jack Black", "Dustin Hoffman", "Angelina Jolie"],
+  director: "Mark Osborne, John Stevenson",
+  imdb: 7.6
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Snow White and the Seven Dwarfs",
+  plot: "A princess escapes the jealous wrath of her stepmother with the help of seven dwarfs, finding friendship and love.",
+  cast: ["Adriana Caselotti", "Harry Stockwell", "Lucille La Verne"],
+  director: "David Hand",
+  imdb: 7.6
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "The Little Mermaid",
+  plot: "A young mermaid princess dreams of living on land and makes a dangerous deal with a sea witch to achieve her wish.",
+  cast: ["Jodi Benson", "Christopher Daniel Barnes", "Pat Carroll"],
+  director: "Ron Clements, John Musker",
+  imdb: 7.6
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Pinocchio",
+  plot: "A wooden puppet comes to life and must learn lessons about honesty, bravery, and love to become a real boy.",
+  cast: ["Dickie Jones", "Christian Rub", "Mel Blanc"],
+  director: "Ben Sharpsteen",
+  imdb: 7.5
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Ice Age",
+  plot: "A group of prehistoric animals embark on a journey to return a human baby to its family during the Ice Age.",
+  cast: ["Ray Romano", "John Leguizamo", "Denis Leary"],
+  director: "Chris Wedge, Carlos Saldanha",
+  imdb: 7.5
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Frozen",
+  plot: "A princess with magical ice powers struggles to control them while her sister and friends embark on a journey to save their kingdom.",
+  cast: ["Kristen Bell", "Idina Menzel", "Jonathan Groff"],
+  director: "Chris Buck, Jennifer Lee",
+  imdb: 7.4
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Despicable Me",
+  plot: "A supervillain adopts three girls as part of his plan for world domination but discovers the meaning of family.",
+  cast: ["Steve Carell", "Jason Segel", "Russell Brand"],
+  director: "Pierre Coffin, Chris Renaud",
+  imdb: 7.4
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Lilo & Stitch",
+  plot: "A young girl befriends an alien experiment and together they learn the true meaning of family and friendship.",
+  cast: ["Daveigh Chase", "Chris Sanders", "Tia Carrere"],
+  director: "Chris Sanders, Dean DeBlois",
+  imdb: 7.4
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Luca",
+  plot: "Two young sea monsters experience life above water while hiding their true identities, forming a friendship full of adventure.",
+  cast: ["Jacob Tremblay", "Jack Dylan Grazer", "Emma Berman"],
+  director: "Enrico Casarosa",
+  imdb: 7.4
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Megamind",
+  plot: "A supervillain unexpectedly finds himself without a nemesis and must learn what it means to be a hero.",
+  cast: ["Will Ferrell", "Tina Fey", "Brad Pitt"],
+  director: "Tom McGrath",
+  imdb: 7.3
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Cars",
+  plot: "A race car gets stranded in a small town and learns valuable lessons about friendship and humility.",
+  cast: ["Owen Wilson", "Paul Newman", "Bonnie Hunt"],
+  director: "John Lasseter, Joe Ranft",
+  imdb: 7.3
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Tarzan",
+  plot: "An orphaned boy raised by gorillas discovers his human origins and must choose between his family and the world of humans.",
+  cast: ["Tony Goldwyn", "Minnie Driver", "Glenn Close"],
+  director: "Kevin Lima, Chris Buck",
+  imdb: 7.3
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Hercules",
+  plot: "The young son of the gods must prove himself a true hero to regain his place on Mount Olympus.",
+  cast: ["Tate Donovan", "James Woods", "Susan Egan"],
+  director: "Ron Clements, John Musker",
+  imdb: 7.3
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Encanto",
+  plot: "A young girl in a magical Colombian family discovers her unique gift while trying to save the magic surrounding her home.",
+  cast: ["Stephanie Beatriz", "Maria Cecilia Botero", "John Leguizamo"],
+  director: "Byron Howard, Jared Bush, Charise Castro Smith",
+  imdb: 7.2
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "A Bug's Life",
+  plot: "An inventive ant recruits a group of misfit bugs to defend his colony from greedy grasshoppers.",
+  cast: ["Dave Foley", "Kevin Spacey", "Julia Louis-Dreyfus"],
+  director: "John Lasseter, Andrew Stanton",
+  imdb: 7.2
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Sleeping Beauty",
+  plot: "A princess is cursed by an evil fairy to sleep until true love's kiss awakens her.",
+  cast: ["Mary Costa", "Bill Shirley", "Eleanor Audley"],
+  director: "Clyde Geronimi, Eric Larson, Wolfgang Reitherman",
+  imdb: 7.2
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "The Princess and the Frog",
+  plot: "A waitress dreams of opening her own restaurant but is transformed into a frog, leading to magical adventures in New Orleans.",
+  cast: ["Anika Noni Rose", "Bruno Campos", "Keith David"],
+  director: "Ron Clements, John Musker",
+  imdb: 7.2
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Winnie the Pooh",
+  plot: "Winnie the Pooh and his friends go on a quest to save Christopher Robin and discover the value of friendship.",
+  cast: ["Jim Cummings", "Travis Oates", "Craig Ferguson"],
+  director: "Stephen J. Anderson, Don Hall",
+  imdb: 7.1
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Sing",
+  plot: "In a city of animals, a koala stages a singing competition to save his theater, bringing together contestants from all walks of life.",
+  cast: ["Matthew McConaughey", "Reese Witherspoon", "Seth MacFarlane"],
+  director: "Garth Jennings, Christophe Lourdelet",
+  imdb: 7.1
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Brave",
+  plot: "A skilled archer princess defies tradition, facing magical forces and learning the importance of family and courage.",
+  cast: ["Kelly Macdonald", "Billy Connolly", "Emma Thompson"],
+  director: "Brenda Chapman, Mark Andrews, Steve Purcell",
+  imdb: 7.1
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Hotel Transylvania",
+  plot: "Dracula runs a high-end resort for monsters, but his world is shaken when a human discovers the hotel.",
+  cast: ["Adam Sandler", "Andy Samberg", "Selena Gomez"],
+  director: "Genndy Tartakovsky",
+  imdb: 7.0
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Tinker Bell",
+  plot: "The adventures of Tinker Bell, a fairy in Pixie Hollow, learning the value of friendship and self-discovery.",
+  cast: ["Mae Whitman", "Lucy Liu", "Raven-Symoné"],
+  director: "Bradley Raymond",
+  imdb: 6.7
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "The Good Dinosaur",
+  plot: "A dinosaur who never evolved faces challenges and adventures while trying to reunite with his family.",
+  cast: ["Raymond Ochoa", "Jack Bright", "Sam Elliott"],
+  director: "Peter Sohn",
+  imdb: 6.7
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Puss in Boots",
+  plot: "The swashbuckling cat sets out on an adventure to steal magic beans and find the legendary golden eggs.",
+  cast: ["Antonio Banderas", "Salma Hayek", "Zach Galifianakis"],
+  director: "Chris Miller",
+  imdb: 6.6
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Dinosaur",
+  plot: "A young dinosaur is raised by lemurs and must survive after an asteroid strikes Earth, reshaping the world.",
+  cast: ["D.B. Sweeney", "Alfre Woodard", "Ossie Davis"],
+  director: "Ralph Zondag, Eric Leighton",
+  imdb: 6.4
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Bee Movie",
+  plot: "A bee sues humans for exploiting bees, discovering the complexities of life, love, and responsibility.",
+  cast: ["Jerry Seinfeld", "Renée Zellweger", "Matthew Broderick"],
+  director: "Simon J. Smith, Steve Hickner",
+  imdb: 6.1
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "The Smurfs",
+  plot: "The tiny blue creatures are transported from their village to New York City, facing challenges to return home.",
+  cast: ["Neil Patrick Harris", "Jayma Mays", "Hank Azaria"],
+  director: "Raja Gosnell",
+  imdb: 5.4
+},
+{
+  type: "movie",
+  genre: "Animation",
+  title: "Cinderella: Dreams Come True",
+  plot: "A retelling of the classic Cinderella tale with songs and magical adventures.",
+  cast: ["Jennifer Hale", "Corey Burton", "Kath Soucie"],
+  director: "Richard Rich",
+  imdb: 5.0
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "Attack on Titan",
+  plot: "Humans fight for survival against man-eating giants known as Titans.",
+  cast: ["Yuki Kaji", "Marina Inoue", "Josh Grelle"],
+  director: "Tetsurō Araki",
+  imdb: 9.1
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "Arcane",
+  plot: "Amidst the clash of twin cities Piltover and Zaun, two sisters find themselves on opposing sides of a war fueled by magic and technology.",
+  cast: ["Hailee Steinfeld", "Ella Purnell", "Kevin Alejandro"],
+  director: "Pascal Charrue, Arnaud Delord",
+  imdb: 9.0
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "One Piece",
+  plot: "Monkey D. Luffy sets sail with his crew to find the legendary treasure, the One Piece, and become the Pirate King.",
+  cast: ["Mayumi Tanaka", "Colleen Clinkenbeard", "Laurent Vernin"],
+  director: "Kônosuke Uda",
+  imdb: 9.0
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "Rick and Morty",
+  plot: "An eccentric scientist and his good-hearted but fretful grandson go on dangerous, interdimensional adventures.",
+  cast: ["Justin Roiland", "Chris Parnell", "Spencer Grammer"],
+  director: "Dan Harmon, Justin Roiland",
+  imdb: 9.0
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "BoJack Horseman",
+  plot: "A washed-up actor who happens to be a horse navigates personal demons, Hollywood absurdities, and relationships.",
+  cast: ["Will Arnett", "Amy Sedaris", "Alison Brie"],
+  director: "Raphael Bob-Waksberg",
+  imdb: 8.8
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "Adventure Time",
+  plot: "Finn and his magical dog, Jake, embark on surreal adventures in the post-apocalyptic Land of Ooo.",
+  cast: ["Jeremy Shada", "John DiMaggio", "Hynden Walch"],
+  director: "Pendleton Ward",
+  imdb: 8.6
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "The Simpsons",
+  plot: "The satiric adventures of a working-class family in the misfit city of Springfield.",
+  cast: ["Dan Castellaneta", "Nancy Cartwright", "Harry Shearer"],
+  director: "Matt Groening",
+  imdb: 8.6
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "Naruto Shippuden",
+  plot: "Naruto returns after years of training to face stronger enemies while aiming to protect his friends and fulfill his destiny.",
+  cast: ["Junko Takeuchi", "Maile Flanagan", "Kate Higgins"],
+  director: "Hayato Date",
+  imdb: 8.6
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "Dragon Ball",
+  plot: "The adventures of Goku as he trains in martial arts and searches for the mystical Dragon Balls.",
+  cast: ["Masako Nozawa", "Jōji Yanami", "Brice Armstrong"],
+  director: "Daisuke Nishio",
+  imdb: 8.5
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "The Amazing World of Gumball",
+  plot: "Gumball Watterson navigates school and family life in the bizarre town of Elmore with his adoptive brother Darwin.",
+  cast: ["Logan Grove", "Kwesi Boakye", "Terrell Ransom Jr."],
+  director: "Ben Bocquelet",
+  imdb: 8.4
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "Shaun the Sheep",
+  plot: "Shaun leads his flock into mischief and adventures, often outsmarting the farmer and the dog Bitzer.",
+  cast: ["Justin Fletcher", "John Sparkes", "Richard Webber"],
+  director: "Richard Starzak",
+  imdb: 8.2
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "SpongeBob SquarePants",
+  plot: "The adventures of the optimistic SpongeBob and his quirky friends in the underwater city of Bikini Bottom.",
+  cast: ["Tom Kenny", "Bill Fagerbakke", "Rodger Bumpass"],
+  director: "Stephen Hillenburg",
+  imdb: 8.2
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "Family Guy",
+  plot: "The misadventures of the Griffin family in Quahog, blending satire and pop culture references.",
+  cast: ["Seth MacFarlane", "Alex Borstein", "Seth Green"],
+  director: "Seth MacFarlane",
+  imdb: 8.1
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "Masha and the Bear",
+  plot: "A mischievous little girl befriends a retired circus bear, leading to humorous situations.",
+  cast: ["Varvara Sarantseva", "Boris Kutnevich", "Elsie Fisher"],
+  director: "Oleg Kuzovkov",
+  imdb: 7.3
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "The Powerpuff Girls",
+  plot: "Three kindergarten-aged girls with superpowers protect their city from villains and monsters.",
+  cast: ["Cathy Cavadini", "Tara Strong", "Elizabeth Daily"],
+  director: "Craig McCracken",
+  imdb: 7.3
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "Tom and Jerry",
+  plot: "The endless comedic rivalry between cat Tom and mouse Jerry.",
+  cast: ["William Hanna", "Lillian Randolph", "June Foray"],
+  director: "William Hanna, Joseph Barbera",
+  imdb: 7.2
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "Danny Phantom",
+  plot: "A teenage boy gains ghost powers and fights supernatural threats while keeping his identity secret.",
+  cast: ["David Kaufman", "Grey Griffin", "Rickey D'Shon Collins"],
+  director: "Butch Hartman",
+  imdb: 7.2
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "Timon & Pumbaa",
+  plot: "The comedic misadventures of Timon the meerkat and Pumbaa the warthog, best friends from The Lion King.",
+  cast: ["Ernie Sabella", "Kevin Schon", "Quinton Flynn"],
+  director: "Tony Craig, Roberts Gannaway",
+  imdb: 7.0
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "Mr. Bean: The Animated Series",
+  plot: "An animated adaptation of the live-action series following the hilarious misadventures of Mr. Bean.",
+  cast: ["Rowan Atkinson", "Sally Grace", "Matilda Ziegler"],
+  director: "Colin Oldham",
+  imdb: 6.9
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "The Adventures of Jimmy Neutron: Boy Genius",
+  plot: "Boy genius Jimmy invents gadgets that often lead to unpredictable and comical results.",
+  cast: ["Debi Derryberry", "Rob Paulsen", "Frank Welker"],
+  director: "John A. Davis",
+  imdb: 6.7
+},
+{
+  type: "series",
+  genre: "Animation",
+  title: "Catscratch",
+  plot: "Three eccentric cats inherit a fortune and live chaotically in a mansion.",
+  cast: ["Wayne Knight", "Kevin McDonald", "Rob Paulsen"],
+  director: "Doug TenNapel",
+  imdb: 6.6
+},
+{
+  type: "movie",
+  genre: "musical",
+  title: "Hamilton",
+  plot: "The story of American founding father Alexander Hamilton, told through a groundbreaking hip-hop musical.",
+  cast: ["Lin-Manuel Miranda", "Leslie Odom Jr.", "Phillipa Soo"],
+  director: "Thomas Kail",
+  imdb: 8.3
+},
+{
+  type: "movie",
+  genre: "musical",
+  title: "The Wizard of Oz",
+  plot: "Dorothy is swept away to a magical land in a tornado and embarks on a quest to see the Wizard who can help her return home.",
+  cast: ["Judy Garland", "Frank Morgan", "Ray Bolger"],
+  director: "Victor Fleming",
+  imdb: 8.1
+},
+{
+  type: "movie",
+  genre: "musical",
+  title: "Moulin Rouge!",
+  plot: "A poet falls in love with a cabaret actress in Paris while struggling against the forces that threaten their love.",
+  cast: ["Nicole Kidman", "Ewan McGregor", "John Leguizamo"],
+  director: "Baz Luhrmann",
+  imdb: 7.6
+},
+{
+  type: "movie",
+  genre: "musical",
+  title: "The Greatest Showman",
+  plot: "Inspired by the story of P.T. Barnum, celebrating the birth of show business and the sense of wonder.",
+  cast: ["Hugh Jackman", "Zac Efron", "Zendaya"],
+  director: "Michael Gracey",
+  imdb: 7.5
+},
+{
+  type: "movie",
+  genre: "musical",
+  title: "Sweeney Todd: The Demon Barber of Fleet Street",
+  plot: "A barber returns to London seeking vengeance and teams up with a pie maker for a gruesome plan.",
+  cast: ["Johnny Depp", "Helena Bonham Carter", "Alan Rickman"],
+  director: "Tim Burton",
+  imdb: 7.3
+},
+{
+  type: "movie",
+  genre: "musical",
+  title: "Grease",
+  plot: "A wholesome exchange student and a leather-clad Danny Zuko fall in love over summer break.",
+  cast: ["John Travolta", "Olivia Newton-John", "Stockard Channing"],
+  director: "Randal Kleiser",
+  imdb: 7.2
+},
+{
+  type: "movie",
+  genre: "musical",
+  title: "Matilda the Musical",
+  plot: "An extraordinary girl with a vivid imagination dares to change her story with courage and kindness.",
+  cast: ["Alisha Weir", "Emma Thompson", "Lashana Lynch"],
+  director: "Matthew Warchus",
+  imdb: 7.0
+},
+{
+  type: "movie",
+  genre: "musical",
+  title: "Wonka",
+  plot: "A young Willy Wonka embarks on his journey to become the world’s greatest chocolatier.",
+  cast: ["Timothée Chalamet", "Olivia Colman", "Hugh Grant"],
+  director: "Paul King",
+  imdb: 6.9
+},
+{
+  type: "movie",
+  genre: "musical",
+  title: "Mamma Mia!",
+  plot: "On a Greek island, a young bride-to-be invites three men from her mother's past in hopes of finding her real father.",
+  cast: ["Meryl Streep", "Amanda Seyfried", "Pierce Brosnan"],
+  director: "Phyllida Lloyd",
+  imdb: 6.5
+},
+{
+  type: "movie",
+  genre: "musical",
+  title: "Into the Woods",
+  plot: "A baker and his wife venture into the woods to lift a family curse, crossing paths with fairy-tale characters.",
+  cast: ["Meryl Streep", "Emily Blunt", "James Corden"],
+  director: "Rob Marshall",
+  imdb: 5.9
+},
+{
+  type: "series",
+  genre: "musical",
+  title: "Smash",
+  plot: "A behind-the-scenes look at the creation of a Broadway musical, exploring the struggles and ambitions of everyone involved.",
+  cast: ["Debra Messing", "Katharine McPhee", "Megan Hilty"],
+  director: "Michael Mayer",
+  imdb: 7.7
+},
+{
+  type: "series",
+  genre: "musical",
+  title: "High School Musical: The Musical: The Series",
+  plot: "A group of high school students stage a musical production while navigating love, friendship, and self-discovery.",
+  cast: ["Olivia Rodrigo", "Joshua Bassett", "Matt Cornett"],
+  director: "Tim Federle",
+  imdb: 7.1
+},
+{
+  type: "series",
+  genre: "musical",
+  title: "Glee",
+  plot: "A high school glee club balances personal drama with ambitious musical performances.",
+  cast: ["Lea Michele", "Cory Monteith", "Chris Colfer"],
+  director: "Ryan Murphy",
+  imdb: 6.8
+},
+{
+  type: "series",
+  genre: "musical",
+  title: "Star",
+  plot: "Three talented young singers pursue their dreams of fame while facing challenges in the music industry.",
+  cast: ["Jude Demorest", "Brittany O'Grady", "Ryan Destiny"],
+  director: "Lee Daniels",
+  imdb: 6.8
+},
+{
+    type: "movie",
+    genre: "crime",
+    title: "The Shawshank Redemption",
+    plot: "Two imprisoned men bond over several years, finding solace and eventual redemption through acts of common decency.",
+    cast: ["Tim Robbins", "Morgan Freeman", "Bob Gunton"],
+    director: "Frank Darabont",
+    imdb: 9.3
+  },
+{
+  type: "movie",
+  genre: "crime",
+  title: "The Godfather",
+  plot: "The aging patriarch of an organized crime dynasty transfers control of his empire to his reluctant son.",
+  cast: ["Marlon Brando", "Al Pacino", "James Caan"],
+  director: "Francis Ford Coppola",
+  imdb: 9.2
+},
+{
+  type: "movie",
+  genre: "crime",
+  title: "12 Angry Men",
+  plot: "A jury holds out one man from giving a guilty verdict in a murder trial, forcing them to reconsider the evidence.",
+  cast: ["Henry Fonda", "Lee J. Cobb", "Martin Balsam"],
+  director: "Sidney Lumet",
+  imdb: 9.0
+},
+{
+  type: "movie",
+  genre: "crime",
+  title: "Pulp Fiction",
+  plot: "The lives of two mob hitmen, a boxer, a gangster's wife, and two bandits intertwine in four tales of violence and redemption.",
+  cast: ["John Travolta", "Uma Thurman", "Samuel L. Jackson"],
+  director: "Quentin Tarantino",
+  imdb: 8.8
+},
+{
+  type: "movie",
+  genre: "crime",
+  title: "Goodfellas",
+  plot: "The story of Henry Hill and his life in the mob, covering his relationship with his wife and mob partners.",
+  cast: ["Robert De Niro", "Ray Liotta", "Joe Pesci"],
+  director: "Martin Scorsese",
+  imdb: 8.7
+},
+{
+  type: "movie",
+  genre: "crime",
+  title: "Seven",
+  plot: "Two detectives hunt a serial killer who uses the seven deadly sins as his motives.",
+  cast: ["Morgan Freeman", "Brad Pitt", "Kevin Spacey"],
+  director: "David Fincher",
+  imdb: 8.6
+},
+{
+    type: "movie",
+    genre: "crime",
+    title: "The Green Mile",
+    plot: "A death row prison guard develops a spiritual connection with a gentle giant inmate who possesses extraordinary healing powers.",
+    cast: ["Tom Hanks", "Michael Clarke Duncan", "David Morse"],
+    director: "Frank Darabont",
+    imdb: 8.6
+  },
+{
+  type: "movie",
+  genre: "crime",
+  title: "The Departed",
+  plot: "An undercover cop and a mole in the police attempt to identify each other while infiltrating an Irish gang in Boston.",
+  cast: ["Leonardo DiCaprio", "Matt Damon", "Jack Nicholson"],
+  director: "Martin Scorsese",
+  imdb: 8.5
+},
+{
+    type: "movie",
+    genre: "crime",
+    title: "Léon: The Professional",
+    plot: "A professional hitman takes in a young girl after her family is murdered, teaching her the trade while forming an unlikely bond.",
+    cast: ["Jean Reno", "Gary Oldman", "Natalie Portman"],
+    director: "Luc Besson",
+    imdb: 8.5
+  },
+{
+  type: "movie",
+  genre: "crime",
+  title: "Scarface",
+  plot: "In Miami, a determined Cuban immigrant takes over a drug cartel and succumbs to greed.",
+  cast: ["Al Pacino", "Michelle Pfeiffer", "Steven Bauer"],
+  director: "Brian De Palma",
+  imdb: 8.3
+},
+{
+  type: "movie",
+  genre: "crime",
+  title: "Heat",
+  plot: "A group of professional bank robbers start to feel the heat from the LAPD after unintentionally leaving a clue.",
+  cast: ["Al Pacino", "Robert De Niro", "Val Kilmer"],
+  director: "Michael Mann",
+  imdb: 8.3
+},
+{
+  type: "movie",
+  genre: "crime",
+  title: "Joker",
+  plot: "In Gotham City, Arthur Fleck, a failed comedian, descends into madness and becomes the iconic Joker.",
+  cast: ["Joaquin Phoenix", "Robert De Niro", "Zazie Beetz"],
+  director: "Todd Phillips",
+  imdb: 8.3
+},
+{
+  type: "movie",
+  genre: "crime",
+  title: "Casino",
+  plot: "A tale of greed, deception, money, power, and murder between two best friends running a casino in Las Vegas.",
+  cast: ["Robert De Niro", "Sharon Stone", "Joe Pesci"],
+  director: "Martin Scorsese",
+  imdb: 8.2
+},
+{
+  type: "movie",
+  genre: "crime",
+  title: "Taxi Driver",
+  plot: "A mentally unstable veteran works as a nighttime taxi driver in New York City, where the perceived decadence fuels his urge for violence.",
+  cast: ["Robert De Niro", "Jodie Foster", "Cybill Shepherd"],
+  director: "Martin Scorsese",
+  imdb: 8.2
+},
+{
+  type: "movie",
+  genre: "crime",
+  title: "No Country for Old Men",
+  plot: "Violence ensues after a hunter stumbles upon a drug deal gone wrong and takes the cash left behind.",
+  cast: ["Tommy Lee Jones", "Javier Bardem", "Josh Brolin"],
+  director: "Joel Coen, Ethan Coen",
+  imdb: 8.2
+},
+{
+  type: "movie",
+  genre: "crime",
+  title: "Prisoners",
+  plot: "When his daughter and her friend go missing, a desperate father takes matters into his own hands as the police pursue multiple leads.",
+  cast: ["Hugh Jackman", "Jake Gyllenhaal", "Viola Davis"],
+  director: "Denis Villeneuve",
+  imdb: 8.2
+},
+{
+  type: "movie",
+  genre: "crime",
+  title: "Catch Me If You Can",
+  plot: "The true story of Frank Abagnale Jr., who successfully conned millions of dollars by posing as a pilot, doctor, and legal prosecutor.",
+  cast: ["Leonardo DiCaprio", "Tom Hanks", "Christopher Walken"],
+  director: "Steven Spielberg",
+  imdb: 8.1
+},
+{
+  type: "movie",
+  genre: "crime",
+  title: "Nightcrawler",
+  plot: "A conman takes to freelance crime journalism, blurring the line between observer and participant.",
+  cast: ["Jake Gyllenhaal", "Rene Russo", "Riz Ahmed"],
+  director: "Dan Gilroy",
+  imdb: 7.8
+},
+{
+    type: "movie",
+    genre: "crime",
+    title: "Green Street Hooligans",
+    plot: "An American student in London gets drawn into the violent world of football hooliganism, forming unexpected bonds while facing dangerous rivalries.",
+    cast: ["Elijah Wood", "Charlie Hunnam", "Claire Forlani"],
+    director: "Lexi Alexander",
+    imdb: 7.4
+  },
+   {
+    type: "movie",
+    genre: "crime",
+    title: "Split",
+    plot: "A man with 23 distinct personalities kidnaps three teenage girls, and his darker side begins to emerge as a new identity develops.",
+    cast: ["James McAvoy", "Anya Taylor-Joy", "Betty Buckley"],
+    director: "M. Night Shyamalan",
+    imdb: 7.3
+  },
+{
+    type: "series",
+    genre: "crime",
+    title: "Mindhunter",
+    plot: "FBI agents develop criminal profiling and interview imprisoned serial killers to understand how they think.",
+    cast: ["Jonathan Groff", "Holt McCallany", "Anna Torv"],
+    creator: "Joe Penhall",
+    imdb: 8.6
+  },
+  {
+    type: "series",
+    genre: "crime",
+    title: "Homeland",
+    plot: "A CIA officer suspects a U.S. Marine rescued after years in captivity has been turned by the enemy.",
+    cast: ["Claire Danes", "Damian Lewis", "Mandy Patinkin"],
+    creators: ["Howard Gordon", "Alex Gansa"],
+    imdb: 8.3
+  },
+  {
+    type: "series",
+    genre: "crime",
+    title: "The Killing",
+    plot: "Detectives investigate the murder of a young girl, unraveling hidden secrets in the community.",
+    cast: ["Mireille Enos", "Joel Kinnaman", "Billy Campbell"],
+    creators: ["Veena Sud"],
+    imdb: 8.3
+  },
+  {
+    type: "series",
+    genre: "crime",
+    title: "How to Get Away with Murder",
+    plot: "A law professor and her ambitious students become entangled in murder cases and shocking secrets.",
+    cast: ["Viola Davis", "Billy Brown", "Jack Falahee"],
+    creator: "Peter Nowalk",
+    imdb: 8.1
+  },
+  {
+    type: "series",
+    genre: "crime",
+    title: "Criminal Minds",
+    plot: "An elite team of FBI profilers analyzes the country’s most twisted criminal minds.",
+    cast: ["Matthew Gray Gubler", "Kirsten Vangsness", "A.J. Cook"],
+    creator: "Jeff Davis",
+    imdb: 8.1
+  },
+  {
+    type: "series",
+    genre: "crime",
+    title: "Bodyguard",
+    plot: "A war veteran turned special protection officer is assigned to protect a controversial politician.",
+    cast: ["Richard Madden", "Keeley Hawes", "Gina McKee"],
+    creator: "Jed Mercurio",
+    imdb: 8.0
+  },
+  {
+    type: "series",
+    genre: "crime",
+    title: "The Sinner",
+    plot: "A detective investigates startling crimes committed by unlikely suspects and tries to uncover their hidden motives.",
+    cast: ["Bill Pullman", "Jessica Biel", "Carrie Coon"],
+    creator: "Derek Simonds",
+    imdb: 7.8
+  },
+  {
+    type: "series",
+    genre: "crime",
+    title: "Bloodline",
+    plot: "A family’s hidden dark secrets resurface when the black sheep brother returns home.",
+    cast: ["Kyle Chandler", "Ben Mendelsohn", "Linda Cardellini"],
+    creators: ["Todd A. Kessler", "Glenn Kessler", "Daniel Zelman"],
+    imdb: 7.8
+  },
+  {
+    type: "series",
+    genre: "crime",
+    title: "The Recruit",
+    plot: "A rookie CIA lawyer becomes entangled in dangerous international politics.",
+    cast: ["Noah Centineo", "Laura Haddock", "Aarti Mann"],
+    creators: ["Alexi Hawley"],
+    imdb: 7.4
+  },
+  {
+    type: "series",
+    genre: "crime",
+    title: "Inside Man",
+    plot: "A death row inmate with a knack for solving mysteries helps a journalist unravel crimes.",
+    cast: ["David Tennant", "Stanley Tucci", "Dolly Wells"],
+    creator: "Steven Moffat",
+    imdb: 6.7
+  },
+  {
+    type: "movie",
+    genre: "science fiction",
+    title: "Interstellar",
+    plot: "A team of explorers travels through a wormhole in space in an attempt to ensure humanity's survival.",
+    cast: ["Matthew McConaughey", "Anne Hathaway", "Jessica Chastain"],
+    director: "Christopher Nolan",
+    imdb: 8.7
+  },
+  {
+    type: "movie",
+    genre: "science fiction",
+    title: "Avatar",
+    plot: "A paraplegic Marine dispatched to the moon Pandora becomes torn between following orders and protecting the world he feels is his home.",
+    cast: ["Sam Worthington", "Zoe Saldana", "Sigourney Weaver"],
+    director: "James Cameron",
+    imdb: 7.9
+  },
+  {
+    type: "movie",
+    genre: "science fiction",
+    title: "Rise of the Planet of the Apes",
+    plot: "A substance designed to help the brain repair itself gives rise to a super-intelligent chimpanzee who leads an ape uprising.",
+    cast: ["James Franco", "Andy Serkis", "Freida Pinto"],
+    director: "Rupert Wyatt",
+    imdb: 7.6
+  },
+  {
+    type: "movie",
+    genre: "science fiction",
+    title: "Black Panther",
+    plot: "T'Challa returns home to Wakanda to inherit his throne, but faces a powerful enemy that threatens the future of his nation.",
+    cast: ["Chadwick Boseman", "Michael B. Jordan", "Lupita Nyong'o"],
+    director: "Ryan Coogler",
+    imdb: 7.3
+  },
+  {
+    type: "movie",
+    genre: "science fiction",
+    title: "Unbreakable",
+    plot: "A man discovers his extraordinary abilities after surviving a devastating train crash, leading him to a mysterious stranger.",
+    cast: ["Bruce Willis", "Samuel L. Jackson", "Robin Wright"],
+    director: "M. Night Shyamalan",
+    imdb: 7.3
+  },
+  {
+    type: "movie",
+    genre: "science fiction",
+    title: "The Maze Runner",
+    plot: "A group of teenagers must escape a massive ever-changing maze while uncovering the secrets behind their captivity.",
+    cast: ["Dylan O'Brien", "Kaya Scodelario", "Thomas Brodie-Sangster"],
+    director: "Wes Ball",
+    imdb: 6.8
+  },
+  {
+    type: "movie",
+    genre: "science fiction",
+    title: "Bird Box",
+    plot: "A mysterious force decimates the population, and survivors must navigate the world blindfolded to avoid certain death.",
+    cast: ["Sandra Bullock", "Trevante Rhodes", "John Malkovich"],
+    director: "Susanne Bier",
+    imdb: 6.6
+  },
+  {
+    type: "movie",
+    genre: "science fiction",
+    title: "Divergent",
+    plot: "In a world divided by factions based on virtues, Tris discovers she's Divergent and uncovers a dangerous conspiracy.",
+    cast: ["Shailene Woodley", "Theo James", "Kate Winslet"],
+    director: "Neil Burger",
+    imdb: 6.6
+  },
+  {
+    type: "movie",
+    genre: "science fiction",
+    title: "Lucy",
+    plot: "A woman accidentally absorbs a drug that unlocks her brain's full potential, giving her extraordinary abilities.",
+    cast: ["Scarlett Johansson", "Morgan Freeman", "Choi Min-sik"],
+    director: "Luc Besson",
+    imdb: 6.4
+  },
+  {
+    type: "movie",
+    genre: "science fiction",
+    title: "Men in Black",
+    plot: "A secret organization monitors extraterrestrial activity on Earth, with two agents tasked with keeping humanity safe.",
+    cast: ["Will Smith", "Tommy Lee Jones", "Linda Fiorentino"],
+    director: "Barry Sonnenfeld",
+    imdb: 6.2
+  },
+  {
+    type: "movie",
+    genre: "science fiction",
+    title: "Fantastic Four",
+    plot: "Four scientists gain superpowers after a cosmic accident and must learn to use them to stop a villainous threat.",
+    cast: ["Ioan Gruffudd", "Jessica Alba", "Chris Evans"],
+    director: "Tim Story",
+    imdb: 4.3
+  },
+   {
+    type: "series",
+    genre: "science fiction",
+    title: "Black Mirror",
+    plot: "An anthology series exploring a twisted, high-tech multiverse where humanity's greatest innovations and darkest instincts collide.",
+    cast: ["Daniel Lapaine", "Bryce Dallas Howard", "Jon Hamm"],
+    creator: "Charlie Brooker",
+    imdb: 8.7
+  },
+  {
+    type: "series",
+    genre: "science fiction",
+    title: "The Expanse",
+    plot: "A conspiracy threatens the peace of the solar system, leading a disparate band of antiheroes to uncover a vast interplanetary plot.",
+    cast: ["Steven Strait", "Cas Anvar", "Dominique Tipper"],
+    creators: ["Mark Fergus", "Hawk Ostby"],
+    imdb: 8.5
+  },
+   {
+    type: "series",
+    genre: "science fiction",
+    title: "The 100",
+    plot: "A century after a nuclear apocalypse, 100 juvenile delinquents are sent back to Earth from a space station to determine if the planet is habitable.",
+    cast: ["Eliza Taylor", "Bob Morley", "Marie Avgeropoulos"],
+    creators: ["Jason Rothenberg"],
+    imdb: 7.5
+  },
+  {
+    type: "series",
+    genre: "science fiction",
+    title: "Upload",
+    plot: "In a future where humans can upload themselves into a virtual afterlife, a young app developer navigates love, death, and the digital world.",
+    cast: ["Robbie Amell", "Andy Allo", "Zainab Johnson"],
+    creator: "Greg Daniels",
+    imdb: 7.8
+  },
+   {
+    type: "movie",
+    genre: "mystery",
+    title: "Memento",
+    plot: "A man with short-term memory loss uses notes and tattoos to hunt for the man he thinks killed his wife, in a story told in reverse.",
+    cast: ["Guy Pearce", "Carrie-Anne Moss", "Joe Pantoliano"],
+    director: "Christopher Nolan",
+    imdb: 8.4
+  },
+  {
+    type: "movie",
+    genre: "mystery",
+    title: "The Sixth Sense",
+    plot: "A troubled boy communicates with spirits that don't know they're dead, while a child psychologist tries to help him.",
+    cast: ["Bruce Willis", "Haley Joel Osment", "Toni Collette"],
+    director: "M. Night Shyamalan",
+    imdb: 8.2
+  },
+  {
+    type: "movie",
+    genre: "mystery",
+    title: "Room",
+    plot: "A young boy and his mother escape from captivity, and he experiences the outside world for the first time.",
+    cast: ["Brie Larson", "Jacob Tremblay", "Seán Bridgers"],
+    director: "Lenny Abrahamson",
+    imdb: 8.1
+  },
+  {
+    type: "movie",
+    genre: "mystery",
+    title: "Gone Girl",
+    plot: "A man becomes the prime suspect when his wife mysteriously disappears, revealing secrets and twists in their marriage.",
+    cast: ["Ben Affleck", "Rosamund Pike", "Neil Patrick Harris"],
+    director: "David Fincher",
+    imdb: 8.1
+  },
+  {
+    type: "movie",
+    genre: "mystery",
+    title: "Knives Out",
+    plot: "A detective investigates the death of a wealthy patriarch, uncovering family secrets and unexpected twists.",
+    cast: ["Daniel Craig", "Chris Evans", "Ana de Armas"],
+    director: "Rian Johnson",
+    imdb: 7.9
+  },
+  {
+    type: "movie",
+    genre: "mystery",
+    title: "The Others",
+    plot: "A woman who lives in a darkened old house with her two photosensitive children becomes convinced the home is haunted.",
+    cast: ["Nicole Kidman", "Fionnula Flanagan", "Christopher Eccleston"],
+    director: "Alejandro Amenábar",
+    imdb: 7.6
+  },
+  {
+    type: "movie",
+    genre: "mystery",
+    title: "Sherlock Holmes",
+    plot: "Detective Sherlock Holmes and Dr. Watson solve crimes in 19th-century London, facing devious criminals and unraveling complex mysteries.",
+    cast: ["Robert Downey Jr.", "Jude Law", "Rachel McAdams"],
+    director: "Guy Ritchie",
+    imdb: 7.5
+  },
+   {
+    type: "movie",
+    genre: "mystery",
+    title: "Forgotten",
+    plot: "A man investigates his brother's mysterious disappearance and uncovers disturbing secrets and mind-bending twists.",
+    cast: ["Kang Ha-neul", "Kim Mu-yeol", "Moon Sung-keun"],
+    director: "Jang Hang-jun",
+    imdb: 7.4
+  },
+  {
+    type: "movie",
+    genre: "mystery",
+    title: "Now You See Me",
+    plot: "A team of illusionists pulls off bank heists during their performances, leading the FBI and Interpol to try to catch them.",
+    cast: ["Jesse Eisenberg", "Mark Ruffalo", "Woody Harrelson"],
+    director: "Louis Leterrier",
+    imdb: 7.2
+  },
+  {
+    type: "movie",
+    genre: "mystery",
+    title: "Enola Holmes",
+    plot: "The teenage sister of Sherlock Holmes embarks on a mission to find her missing mother while solving a mystery herself.",
+    cast: ["Millie Bobby Brown", "Henry Cavill", "Sam Claflin"],
+    director: "Harry Bradbeer",
+    imdb: 6.6
+  },
+   {
+    type: "series",
+    genre: "mystery",
+    title: "Sherlock",
+    plot: "A modern update finds the famous sleuth and his doctor partner solving crime in 21st century London.",
+    cast: ["Benedict Cumberbatch", "Martin Freeman", "Una Stubbs"],
+    creators: ["Steven Moffat", "Mark Gatiss"],
+    imdb: 9.0
+  },
+  {
+    type: "series",
+    genre: "mystery",
+    title: "Dark",
+    plot: "A German town experiences supernatural events, time travel, and intertwined families as dark secrets come to light.",
+    cast: ["Louis Hofmann", "Lisa Vicari", "Maja Schöne"],
+    creators: ["Baran bo Odar", "Jantje Friese"],
+    imdb: 8.7
+  },
+  {
+    type: "series",
+    genre: "mystery",
+    title: "Presumed Innocent",
+    plot: "A horrific murder upends the Chicago Prosecuting Attorney's' office when one of its own is suspected of the crime",
+    cast: ["Jake Gyllenhaal", "Ruth Negga", "Bill Camp"],
+    creator: "David E.Kelley",
+    imdb: 7.7
+  },
+  {
+    type: "series",
+    genre: "mystery",
+    title: "Blindspot",
+    plot: "A mysterious woman is found in Times Square with no memory and tattoos that hold secrets to crimes she must solve.",
+    cast: ["Jaimie Alexander", "Sullivan Stapleton", "Rob Brown"],
+    creators: ["Martin Gero", "Greg Berlanti"],
+    imdb: 7.3
+  },
+  {
+    type: "series",
+    genre: "mystery",
+    title: "Bodies",
+    plot: "Four detectives, living in different eras -1890, 1941, 2023 and 2053 - find the body of the same murder victim in Whitechapel. They soon come to realize their investigations have them central to a conspiracy spanning over 150 years.",
+    cast: ["Jacob Fortune-Lloyd", "Shira Haas", "Amaka Okafor"],
+    creator: "",
+    imdb: 7.3
+  },
+  {
+    type: "series",
+    genre: "mystery",
+    title: "One of Us Is Lying",
+    plot: "Five high school students walk into detention, but only four come out alive, sparking a mystery full of secrets and lies.",
+    cast: ["Bronwyn", "Nate", "Cooper"],
+    creators: ["Christopher Keyser"],
+    imdb: 6.9
+  },
+   {
+    type: "movie",
+    genre: "military",
+    title: "Inglourious Basterds",
+    plot: "In Nazi-occupied France, a group of Jewish-American soldiers plan to assassinate Nazi leaders while a young woman seeks revenge on her family's killers.",
+    cast: ["Brad Pitt", "Christoph Waltz", "Michael Fassbender"],
+    director: "Quentin Tarantino",
+    imdb: 8.4
+  },
+  {
+    type: "movie",
+    genre: "military",
+    title: "Braveheart",
+    plot: "Scottish warrior William Wallace leads his countrymen in a rebellion against the tyranny of King Edward I of England.",
+    cast: ["Mel Gibson", "Sophie Marceau", "Patrick McGoohan"],
+    director: "Mel Gibson",
+    imdb: 8.3
+  },
+  {
+    type: "movie",
+    genre: "military",
+    title: "Hacksaw Ridge",
+    plot: "During WWII, a conscientious objector serves as a medic and saves 75 men without firing a single shot.",
+    cast: ["Andrew Garfield", "Sam Worthington", "Vince Vaughn"],
+    director: "Mel Gibson",
+    imdb: 8.1
+  },
+  {
+    type: "movie",
+    genre: "military",
+    title: "Black Hawk Down",
+    plot: "A U.S. military raid in Mogadishu, Somalia, goes disastrously wrong, leading to intense urban combat and heroism.",
+    cast: ["Josh Hartnett", "Ewan McGregor", "Tom Sizemore"],
+    director: "Ridley Scott",
+    imdb: 7.7
+  },
+  {
+    type: "movie",
+    genre: "military",
+    title: "The Boy in the Striped Pajamas",
+    plot: "During WWII, the son of a Nazi officer befriends a Jewish boy in a concentration camp, leading to tragic consequences.",
+    cast: ["Asa Butterfield", "Jack Scanlon", "David Thewlis"],
+    director: "Mark Herman",
+    imdb: 7.7
+  },
+  {
+    type: "movie",
+    genre: "military",
+    title: "Fury",
+    plot: "A U.S. tank crew faces overwhelming odds in Nazi Germany during the final days of World War II.",
+    cast: ["Brad Pitt", "Shia LaBeouf", "Logan Lerman"],
+    director: "David Ayer",
+    imdb: 7.6
+  },
+  {
+    type: "movie",
+    genre: "military",
+    title: "The Thin Red Line",
+    plot: "Soldiers fight in the Battle of Guadalcanal during World War II, exploring the complexities of war and human nature.",
+    cast: ["Sean Penn", "Adrien Brody", "Jim Caviezel"],
+    director: "Terrence Malick",
+    imdb: 7.6
+  },
+  {
+    type: "movie",
+    genre: "military",
+    title: "Brothers",
+    plot: "The lives of two brothers are disrupted when one is deployed to Afghanistan, leading to personal and familial struggles.",
+    cast: ["Tobey Maguire", "Jake Gyllenhaal", "Natalie Portman"],
+    director: "Jim Sheridan",
+    imdb: 7.1
+  },
+  {
+    type: "series",
+    genre: "military",
+    title: "Homeland",
+    plot: "A bipolar CIA officer becomes convinced that a rescued American POW has been turned by al-Qaeda, leading to political and personal tensions.",
+    cast: ["Claire Danes", "Damian Lewis", "Mandy Patinkin"],
+    creators: ["Howard Gordon", "Alex Gansa"],
+    imdb: 8.3
+  },
+  {
+    type: "series",
+    genre: "military",
+    title: "Masters of the Air",
+    plot: "During World War II, five miles above the ground and behind enemy lines, ten men inside an aluminum bomber known as a Flying Fortress battle antiaircraft fire and unrelenting flocks of German fighters.",
+    cast: ["Callum Turner", "Anthony Boyle", "Austin Butler"],
+    creators: "",
+    imdb: 7.8
+  },
+  {
+    type: "series",
+    genre: "military",
+    title: "The Long Road Home",
+    plot: "The true story of the soldiers trapped in a deadly ambush in Sadr City, Iraq, and their families back home.",
+    cast: ["Michael Kelly", "Jason Ritter", "Kate Bosworth"],
+    creators: ["John Ridley"],
+    imdb: 7.4
+  }];
+   const typeSelect = document.getElementById("typeSelect");
+  const genreSelect = document.getElementById("genreSelect");
+  const showBtn = document.getElementById("showbtn");
+  const resultsDiv = document.getElementById("results");
+  const infoDiv = document.getElementById("info");
+
+  function showResults() {
+    const type = typeSelect.value;
+    const genre = genreSelect.value;
+
+    
+    const filtered = database
+      .filter(item => item.type === type && item.genre === genre)
+      .sort((a,b) => b.imdb - a.imdb); 
+
+    resultsDiv.innerHTML = "";
+    infoDiv.style.display = "none";
+
+    if(filtered.length === 0){
+      resultsDiv.innerHTML = "No results";
+      return;
+    }
+
+    filtered.forEach(item => {
+      const div = document.createElement("div");
+      div.textContent = `${item.title} (IMDb: ${item.imdb})`;
+      div.style.cursor = "pointer";
+      div.style.marginBottom = "5px";
+
+      div.addEventListener("click", () => {
+        let html = `<h2>${item.title}</h2>
+                    <p><strong>Genre:</strong> ${item.genre}</p>
+                    <p><strong>IMDb:</strong> ${item.imdb}</p>
+                    <p><strong>Plot:</strong> ${item.plot}</p>`;
+        if(item.type === "movie"){
+          html += `<p><strong>Cast:</strong> ${item.cast.join(", ")}</p>
+                   <p><strong>Director:</strong> ${item.director}</p>`;
+        } else {
+          html += `<p><strong>Cast:</strong> ${item.cast.join(", ")}</p>
+                   <p><strong>Creator(s):</strong> ${item.creator || item.creators}</p>`;
+        }
+        infoDiv.innerHTML = html;
+        infoDiv.style.display = "block";
+      });
+
+      resultsDiv.appendChild(div);
+    });
+  }
+
+  showBtn.addEventListener("click", showResults);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+      
+
+
+
+
+
+      
+
+       
+  
+</script>
+</body>
+</html>
